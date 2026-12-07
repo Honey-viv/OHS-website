@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Odd Hours Solutions | Commitment with Excellence — 24×07×365 Support</title>
+    <meta
+      name="description"
+      content="Odd Hours Solutions (oddhourssolutions.in), owned by Mr. Satish Jarial, provides 24×07×365 Online Portal Service, Career Counselling, Typing Work, Accounting Service, and School/College Projects across Gurugram and Himachal Pradesh."
+    />
+    <link rel="canonical" href="https://oddhourssolutions.in" />
+    <meta property="og:url" content="https://oddhourssolutions.in" />
+    <meta property="og:title" content="Odd Hours Solutions | Commitment with Excellence" />
+    <meta
+      property="og:description"
+      content="Reliable Online Portal Service, Career Counselling, Typing Work, Accounting Service, and School/College Projects — 24×07×365."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!--
+      =========================================================================
+      ODD HOURS SOLUTIONS (OHS) — QUICK SETUP GUIDE
+      =========================================================================
+      All customizable links, contact details, logos, and GIF paths are
+      centralized in: src/config/siteConfig.ts
+        1. Brand Logos:     public/assets/logo-light.png & logo-dark.png
+                            (Default currently uses /assets/aistudio/OHS_logo_297c3ed6.jfif)
+        2. Service GIFs:    public/assets/gifs/govt-services.gif
+                            public/assets/gifs/career-counselling.gif
+                            public/assets/gifs/typing-work.gif
+                            public/assets/gifs/accounting.gif
+                            public/assets/gifs/school-projects.gif
+        3. Contact Details: Phone, WhatsApp, Email, Offices, Operating Hours
+      =========================================================================
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ohs-theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          // Ignore storage access errors in sandboxed contexts
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F8FAFB] text-[#0F242C] dark:bg-[#0B1519] dark:text-[#F1F6F8] antialiased transition-colors duration-300 selection:bg-[#166880]/20 selection:text-[#0D5C75] dark:selection:bg-[#F27D16]/30 dark:selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
