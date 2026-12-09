@@ -42,11 +42,13 @@ const userSchema = new mongoose.Schema(
 
 userSchema.methods.toAuthPayload = function toAuthPayload(modeOverride) {
   return {
+    id: String(this._id),
     email: this.email,
     displayName: this.displayName,
     initial: this.initial,
     mode: modeOverride || this.mode || 'signin',
     signedInAt: (this.lastSignedInAt || this.createdAt || new Date()).toISOString(),
+    createdAt: (this.createdAt || new Date()).toISOString(),
   };
 };
 

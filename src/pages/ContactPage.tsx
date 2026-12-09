@@ -18,7 +18,6 @@ import {
   getLocalizedServices,
 } from '../i18n/contentTranslations';
 import { useLanguage } from '../i18n/LanguageContext';
-import { AUTH_TOKEN_STORAGE_KEY } from '../utils/auth';
 import {
   buildWhatsAppInquiryUrl,
   hasWhatsAppValidationErrors,
@@ -120,14 +119,13 @@ export function ContactPage({ preselectedService }: ContactPageProps) {
 
     // Persist inquiry to backend database in the background without blocking WhatsApp launch
     try {
-      const token = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
       const env = (import.meta as { env?: { VITE_API_BASE_URL?: string } }).env;
       const apiBase = env?.VITE_API_BASE_URL ? env.VITE_API_BASE_URL.replace(/\/+$/, '') : '';
       void fetch(`${apiBase}/api/inquiries`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           fullName: fullName.trim(),
@@ -142,7 +140,7 @@ export function ContactPage({ preselectedService }: ContactPageProps) {
         // Non-blocking background persistence
       });
     } catch {
-      // Ignore storage or network errors
+      // Ignore network errors
     }
   };
 

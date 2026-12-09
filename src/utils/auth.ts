@@ -1,11 +1,14 @@
 export type AuthMode = 'signin' | 'signup';
 
 export interface AuthUser {
+  id?: string;
   email: string;
   displayName: string;
   initial: string;
   mode: AuthMode;
   signedInAt: string;
+  createdAt?: string;
+  inquiryCount?: number;
 }
 
 export interface AuthCredentialsInput {
@@ -26,7 +29,6 @@ export interface AuthValidationErrors {
 }
 
 export const AUTH_STORAGE_KEY = 'ohs-auth-user';
-export const AUTH_TOKEN_STORAGE_KEY = 'ohs-auth-token';
 export const REMINDER_DISMISSED_KEY = 'ohs-signin-reminder-dismissed';
 export const REMINDER_DELAY_MS = 3200;
 
@@ -114,7 +116,7 @@ export function parseStoredAuthUser(raw: string | null): AuthUser | null {
     }
     const email = parsed.email.trim().toLowerCase();
     const mode: AuthMode = parsed.mode === 'signup' ? 'signup' : 'signin';
-    return {
+    const user: AuthUser = {
       email,
       displayName:
         typeof parsed.displayName === 'string' && parsed.displayName.trim()
@@ -130,6 +132,16 @@ export function parseStoredAuthUser(raw: string | null): AuthUser | null {
           ? parsed.signedInAt
           : new Date(0).toISOString(),
     };
+    if (typeof parsed.id === 'string' && parsed.id) {
+      user.id = parsed.id;
+    }
+    if (typeof parsed.createdAt === 'string' && parsed.createdAt) {
+      user.createdAt = parsed.createdAt;
+    }
+    if (typeof parsed.inquiryCount === 'number') {
+      user.inquiryCount = parsed.inquiryCount;
+    }
+    return user;
   } catch {
     return null;
   }
@@ -143,7 +155,6 @@ export function shouldShowSignInReminder(
 }
 
 export interface ApiAuthResponse {
-  token: string;
   user: AuthUser;
 }
 
@@ -169,6 +180,7 @@ export async function apiAuthRequest(
   const endpoint = `${getApiBaseUrl()}/api/auth/${mode === 'signup' ? 'signup' : 'signin'}`;
   const response = await fetch(endpoint, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },
@@ -179,13 +191,12 @@ export async function apiAuthRequest(
   });
 
   const data = (await response.json().catch(() => ({}))) as {
-    token?: string;
     user?: AuthUser;
     error?: string;
     field?: 'email' | 'password';
   };
 
-  if (!response.ok || !data.user || !data.token) {
+  if (!response.ok || !data.user) {
     throw new ApiAuthError(
       data.error || 'Authentication failed. Please try again.',
       data.field || 'password'
@@ -193,7 +204,50 @@ export async function apiAuthRequest(
   }
 
   return {
-    token: data.token,
     user: data.user,
   };
+}
+
+export type ProfileLookupResult =
+  | { status: 'ok'; user: AuthUser }
+  | { status: 'unauthorized' }
+  | { status: 'error' };
+
+export async function fetchAuthenticatedProfile(): Promise<ProfileLookupResult> {
+  try {
+    const endpoint = `${getApiBaseUrl()}/api/auth/me`;
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (response.status === 401 || response.status === 404) {
+      return { status: 'unauthorized' };
+    }
+
+    if (!response.ok) {
+      return { status: 'error' };
+    }
+
+    const data = (await response.json().catch(() => ({}))) as { user?: AuthUser };
+    if (!data.user || typeof data.user.email !== 'string') {
+      return { status: 'error' };
+    }
+
+    return { status: 'ok', user: data.user };
+  } catch {
+    return { status: 'error' };
+  }
+}
+
+export async function apiSignOut(): Promise<void> {
+  try {
+    const endpoint = `${getApiBaseUrl()}/api/auth/signout`;
+    await fetch(endpoint, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  } catch {
+    // Ignore network errors on signout
+  }
 }

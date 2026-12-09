@@ -22,10 +22,9 @@ import { useLanguage } from '../i18n/LanguageContext';
 import {
   ApiAuthError,
   apiAuthRequest,
-  AUTH_STORAGE_KEY,
-  AUTH_TOKEN_STORAGE_KEY,
+  apiSignOut,
+  fetchAuthenticatedProfile,
   hasAuthValidationErrors,
-  parseStoredAuthUser,
   REMINDER_DELAY_MS,
   REMINDER_DISMISSED_KEY,
   shouldShowSignInReminder,
@@ -37,17 +36,6 @@ import {
 
 interface NavbarAuthMenuProps {
   onOpenChange?: (isOpen: boolean) => void;
-}
-
-function readInitialUser(): AuthUser | null {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-  try {
-    return parseStoredAuthUser(window.localStorage.getItem(AUTH_STORAGE_KEY));
-  } catch {
-    return null;
-  }
 }
 
 function readReminderDismissed(): string | null {
@@ -63,7 +51,7 @@ function readReminderDismissed(): string | null {
 
 export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
   const { t } = useLanguage();
-  const [user, setUser] = useState<AuthUser | null>(readInitialUser);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [showReminder, setShowReminder] = useState(false);
   const [mode, setMode] = useState<AuthMode>('signin');
@@ -86,6 +74,22 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
   useEffect(() => {
     onOpenChange?.(isOpen);
   }, [isOpen, onOpenChange]);
+
+  // Verify httpOnly JWT cookie and hydrate live user profile from MongoDB on mount
+  useEffect(() => {
+    let cancelled = false;
+    void fetchAuthenticatedProfile().then((result) => {
+      if (cancelled) return;
+      if (result.status === 'ok') {
+        setUser(result.user);
+      } else if (result.status === 'unauthorized') {
+        setUser(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Show the anchored reminder pop-up a few seconds after page load when signed out & not dismissed
   useEffect(() => {
@@ -156,11 +160,21 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
   }, []);
 
   const handleToggleDropdown = () => {
-    if (!isOpen) {
+    const nextOpen = !isOpen;
+    if (nextOpen) {
       setShowReminder(false);
       setErrors({});
+      if (user) {
+        void fetchAuthenticatedProfile().then((result) => {
+          if (result.status === 'ok') {
+            setUser(result.user);
+          } else if (result.status === 'unauthorized') {
+            setUser(null);
+          }
+        });
+      }
     }
-    setIsOpen((prev) => !prev);
+    setIsOpen(nextOpen);
   };
 
   const handleOpenFromReminder = () => {
@@ -194,17 +208,14 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
     setErrors({});
 
     try {
-      const { user: nextUser, token } = await apiAuthRequest(mode, {
+      const { user: authUser } = await apiAuthRequest(mode, {
         email,
         password,
       });
 
-      try {
-        window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
-        window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
-      } catch {
-        // Ignore storage errors
-      }
+      const profileResult = await fetchAuthenticatedProfile();
+      const nextUser =
+        profileResult.status === 'ok' ? profileResult.user : authUser;
 
       setUser(nextUser);
       setEmail('');
@@ -226,12 +237,7 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
   };
 
   const handleSignOut = () => {
-    try {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
-      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
+    void apiSignOut();
     setUser(null);
     setIsOpen(false);
     showToast(t.auth.signedOutToast);
@@ -547,6 +553,7 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
                 {/* Action Orange Submit Button */}
                 <button
                   type="submit"
+                  disabled={isSubmitting}
                   data-testid="auth-submit-button"
                   className="mt-1 inline-flex w-full items-center justify-center rounded-lg bg-[#F27D16] hover:bg-[#D96B0B] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#F27D16] dark:focus-visible:ring-offset-[#112026]"
                 >

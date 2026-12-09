@@ -1,7 +1,14 @@
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import { isDatabaseConnected } from '../config/db.js';
-import { requireAuth, signAuthToken } from '../middleware/auth.js';
+import {
+  AUTH_COOKIE_NAME,
+  getAuthCookieOptions,
+  getClearAuthCookieOptions,
+  requireAuth,
+  signAuthToken,
+} from '../middleware/auth.js';
+import { Inquiry } from '../models/Inquiry.js';
 import { User } from '../models/User.js';
 
 const router = Router();
@@ -66,8 +73,8 @@ router.post('/signup', async (req, res) => {
     });
 
     const token = signAuthToken(user);
+    res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
     return res.status(201).json({
-      token,
       user: user.toAuthPayload('signup'),
     });
   } catch (error) {
@@ -113,8 +120,8 @@ router.post('/signin', async (req, res) => {
     await user.save();
 
     const token = signAuthToken(user);
+    res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
     return res.json({
-      token,
       user: user.toAuthPayload('signin'),
     });
   } catch (error) {
@@ -131,11 +138,22 @@ router.get('/me', requireAuth, async (req, res) => {
     if (!user) {
       return res.status(404).json({ error: 'User not found.' });
     }
-    return res.json({ user: user.toAuthPayload() });
+    const inquiryCount = await Inquiry.countDocuments({ userId: user._id });
+    return res.json({
+      user: {
+        ...user.toAuthPayload(),
+        inquiryCount,
+      },
+    });
   } catch (error) {
     console.error('[Auth] Profile lookup error:', error);
     return res.status(500).json({ error: 'Failed to load profile.' });
   }
+});
+
+router.post('/signout', (_req, res) => {
+  res.clearCookie(AUTH_COOKIE_NAME, getClearAuthCookieOptions());
+  return res.json({ ok: true });
 });
 
 export default router;
