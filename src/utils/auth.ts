@@ -26,6 +26,7 @@ export interface AuthValidationErrors {
 }
 
 export const AUTH_STORAGE_KEY = 'ohs-auth-user';
+export const AUTH_TOKEN_STORAGE_KEY = 'ohs-auth-token';
 export const REMINDER_DISMISSED_KEY = 'ohs-signin-reminder-dismissed';
 export const REMINDER_DELAY_MS = 3200;
 
@@ -139,4 +140,60 @@ export function shouldShowSignInReminder(
   dismissedFlag: string | null
 ): boolean {
   return user === null && dismissedFlag !== '1';
+}
+
+export interface ApiAuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export class ApiAuthError extends Error {
+  field?: 'email' | 'password';
+
+  constructor(message: string, field?: 'email' | 'password') {
+    super(message);
+    this.name = 'ApiAuthError';
+    this.field = field;
+  }
+}
+
+function getApiBaseUrl(): string {
+  const env = (import.meta as { env?: { VITE_API_BASE_URL?: string } }).env;
+  return env?.VITE_API_BASE_URL ? env.VITE_API_BASE_URL.replace(/\/+$/, '') : '';
+}
+
+export async function apiAuthRequest(
+  mode: AuthMode,
+  input: AuthCredentialsInput
+): Promise<ApiAuthResponse> {
+  const endpoint = `${getApiBaseUrl()}/api/auth/${mode === 'signup' ? 'signup' : 'signin'}`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email: input.email.trim(),
+      password: input.password,
+    }),
+  });
+
+  const data = (await response.json().catch(() => ({}))) as {
+    token?: string;
+    user?: AuthUser;
+    error?: string;
+    field?: 'email' | 'password';
+  };
+
+  if (!response.ok || !data.user || !data.token) {
+    throw new ApiAuthError(
+      data.error || 'Authentication failed. Please try again.',
+      data.field || 'password'
+    );
+  }
+
+  return {
+    token: data.token,
+    user: data.user,
+  };
 }

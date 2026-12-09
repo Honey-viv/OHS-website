@@ -1,0 +1,53 @@
+import mongoose from 'mongoose';
+
+const userSchema = new mongoose.Schema(
+  {
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    passwordHash: {
+      type: String,
+      required: true,
+      select: false,
+    },
+    displayName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    initial: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 2,
+    },
+    mode: {
+      type: String,
+      enum: ['signin', 'signup'],
+      default: 'signup',
+    },
+    lastSignedInAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+userSchema.methods.toAuthPayload = function toAuthPayload(modeOverride) {
+  return {
+    email: this.email,
+    displayName: this.displayName,
+    initial: this.initial,
+    mode: modeOverride || this.mode || 'signin',
+    signedInAt: (this.lastSignedInAt || this.createdAt || new Date()).toISOString(),
+  };
+};
+
+export const User = mongoose.models.User || mongoose.model('User', userSchema);

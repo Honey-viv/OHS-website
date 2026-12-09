@@ -20,8 +20,10 @@ import {
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
+  ApiAuthError,
+  apiAuthRequest,
   AUTH_STORAGE_KEY,
-  createAuthUser,
+  AUTH_TOKEN_STORAGE_KEY,
   hasAuthValidationErrors,
   parseStoredAuthUser,
   REMINDER_DELAY_MS,
@@ -69,6 +71,7 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<AuthValidationErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -172,8 +175,12 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
     setErrors({});
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
+
     const validationErrors = validateAuthCredentials(
       { email, password },
       t.auth.validation
@@ -183,26 +190,45 @@ export function NavbarAuthMenu({ onOpenChange }: NavbarAuthMenuProps) {
       return;
     }
 
-    const nextUser = createAuthUser(email, mode);
-    try {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
-    } catch {
-      // Ignore storage errors
-    }
-
-    setUser(nextUser);
-    setEmail('');
-    setPassword('');
-    setShowPassword(false);
+    setIsSubmitting(true);
     setErrors({});
-    setIsOpen(false);
-    persistReminderDismissed();
-    showToast(t.auth.signedInToast(nextUser.email));
+
+    try {
+      const { user: nextUser, token } = await apiAuthRequest(mode, {
+        email,
+        password,
+      });
+
+      try {
+        window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+        window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+      } catch {
+        // Ignore storage errors
+      }
+
+      setUser(nextUser);
+      setEmail('');
+      setPassword('');
+      setShowPassword(false);
+      setErrors({});
+      setIsOpen(false);
+      persistReminderDismissed();
+      showToast(t.auth.signedInToast(nextUser.email));
+    } catch (error) {
+      if (error instanceof ApiAuthError) {
+        setErrors({ [error.field || 'password']: error.message });
+      } else {
+        setErrors({ password: 'Unable to reach server. Please try again.' });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSignOut = () => {
     try {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
     } catch {
       // Ignore storage errors
     }
