@@ -1,10 +1,5 @@
 import mongoose from 'mongoose';
 
-/**
- * Connects to MongoDB using MONGO_URI from environment variables.
- * Returns true if connected, false if skipped/failed so the server can still
- * report health status clearly.
- */
 export async function connectDatabase() {
   const uri = process.env.MONGO_URI?.trim();
 

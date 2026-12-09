@@ -15,9 +15,6 @@ export function signAuthToken(user) {
   );
 }
 
-/**
- * Extracts and verifies a Bearer JWT if present. Returns null if missing/invalid.
- */
 export function extractOptionalUser(req) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
@@ -34,9 +31,6 @@ export function extractOptionalUser(req) {
   }
 }
 
-/**
- * Express middleware requiring a valid Bearer JWT.
- */
 export function requireAuth(req, res, next) {
   const payload = extractOptionalUser(req);
   if (!payload) {
