@@ -47,6 +47,22 @@ const inquirySchema = new mongoose.Schema(
       ref: 'User',
       default: null,
     },
+    userEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: '',
+    },
+    userDisplayName: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    source: {
+      type: String,
+      enum: ['contact_form', 'service_link'],
+      default: 'contact_form',
+    },
     status: {
       type: String,
       enum: ['new', 'contacted', 'resolved'],
@@ -59,5 +75,7 @@ const inquirySchema = new mongoose.Schema(
 );
 
 inquirySchema.index({ createdAt: -1 });
+inquirySchema.index({ userId: 1, createdAt: -1 });
+inquirySchema.index({ status: 1, createdAt: -1 });
 
 export const Inquiry = mongoose.models.Inquiry || mongoose.model('Inquiry', inquirySchema);

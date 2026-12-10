@@ -124,6 +124,7 @@ export function ContactPage({ preselectedService }: ContactPageProps) {
       void fetch(`${apiBase}/api/inquiries`, {
         method: 'POST',
         credentials: 'include',
+        keepalive: true,
         headers: {
           'Content-Type': 'application/json',
         },
@@ -135,6 +136,7 @@ export function ContactPage({ preselectedService }: ContactPageProps) {
           deskId: activeDesk.id,
           deskDisplay: activeDesk.display,
           language,
+          source: 'contact_form',
         }),
       }).catch(() => {
         // Non-blocking background persistence

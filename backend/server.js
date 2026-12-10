@@ -1,7 +1,10 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
 import { connectDatabase, isDatabaseConnected } from './config/db.js';
+import { getJwtSecret } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import inquiryRoutes from './routes/inquiries.js';
 
@@ -13,6 +16,24 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many authentication attempts. Please try again later.' },
+});
+
+const inquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many inquiry requests. Please try again shortly.' },
+});
+
+app.set('trust proxy', 1);
+app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
@@ -20,7 +41,7 @@ app.use(
         callback(null, true);
         return;
       }
-      callback(null, true);
+      callback(null, false);
     },
     credentials: true,
   })
@@ -36,8 +57,8 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/inquiries', inquiryRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/inquiries', inquiryLimiter, inquiryRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
@@ -49,6 +70,7 @@ app.use((err, _req, res, _next) => {
 });
 
 async function startServer() {
+  getJwtSecret();
   await connectDatabase();
   app.listen(PORT, () => {
     console.log(`[Server] OHS Backend listening on http://localhost:${PORT}`);

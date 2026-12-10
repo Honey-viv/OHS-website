@@ -16,7 +16,6 @@ interface NavbarProps {
   onNavigate: (page: PageId) => void;
   onToggleTheme: () => void;
 }
-
 export function Navbar({
   activePage,
   theme,
@@ -27,7 +26,6 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authDropdownOpen, setAuthDropdownOpen] = useState(false);
   const [themeToggleCount, setThemeToggleCount] = useState(0);
-
   const navRef = useRef<HTMLElement | null>(null);
   const linkRefs = useRef<Partial<Record<PageId, HTMLAnchorElement | null>>>({});
   const [indicator, setIndicator] = useState<{
@@ -35,7 +33,6 @@ export function Navbar({
     width: number;
     ready: boolean;
   }>({ left: 0, width: 0, ready: false });
-
   const updateIndicator = useCallback(() => {
     const activeEl = linkRefs.current[activePage];
     const navEl = navRef.current;
@@ -48,7 +45,6 @@ export function Navbar({
       ready: true,
     });
   }, [activePage]);
-
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => updateIndicator());
     const handleResize = () => updateIndicator();
@@ -58,26 +54,21 @@ export function Navbar({
       window.removeEventListener('resize', handleResize);
     };
   }, [updateIndicator, language]);
-
   const handleNavClick = (page: PageId) => {
     setMobileOpen(false);
     onNavigate(page);
   };
-
   const handleThemeClick = () => {
     setThemeToggleCount((prev) => prev + 1);
     onToggleTheme();
   };
-
   const iconRotationDeg = getThemeIconRotation(themeToggleCount);
-
   const handleAuthOpenChange = useCallback((isOpen: boolean) => {
     setAuthDropdownOpen(isOpen);
     if (isOpen) {
       setMobileOpen(false);
     }
   }, []);
-
   return (
     <header
       className={`sticky top-0 ${
@@ -298,7 +289,6 @@ export function Navbar({
               })}
             </div>
           </div>
-
           <nav aria-label={t.navbar.mobileNavAria} className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activePage === item.id;

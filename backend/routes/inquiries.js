@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { isDatabaseConnected } from '../config/db.js';
 import { extractOptionalUser, requireAuth } from '../middleware/auth.js';
 import { Inquiry } from '../models/Inquiry.js';
+import { User } from '../models/User.js';
 
 const router = Router();
 
@@ -33,6 +34,26 @@ router.post('/', async (req, res) => {
 
   try {
     const authUser = extractOptionalUser(req);
+    let userId = null;
+    let userEmail = '';
+    let userDisplayName = '';
+
+    if (authUser?.userId) {
+      const account = await User.findById(authUser.userId)
+        .select('email displayName')
+        .lean();
+      if (account) {
+        userId = account._id;
+        userEmail = account.email || '';
+        userDisplayName = account.displayName || '';
+      } else if (typeof authUser.email === 'string') {
+        userId = authUser.userId;
+        userEmail = authUser.email.toLowerCase();
+      }
+    }
+
+    const source = req.body?.source === 'service_link' ? 'service_link' : 'contact_form';
+
     const inquiry = await Inquiry.create({
       fullName,
       service,
@@ -41,7 +62,10 @@ router.post('/', async (req, res) => {
       deskId,
       deskDisplay,
       language,
-      userId: authUser?.userId || null,
+      userId,
+      userEmail,
+      userDisplayName,
+      source,
     });
 
     return res.status(201).json({
@@ -51,6 +75,7 @@ router.post('/', async (req, res) => {
         service: inquiry.service,
         serviceId: inquiry.serviceId,
         deskId: inquiry.deskId,
+        userEmail: inquiry.userEmail,
         status: inquiry.status,
         createdAt: inquiry.createdAt,
       },
@@ -69,7 +94,14 @@ router.get('/', requireAuth, async (req, res) => {
   }
 
   try {
-    const inquiries = await Inquiry.find({ userId: req.user.userId })
+    const inquiries = await Inquiry.find({
+      $or: [
+        { userId: req.user.userId },
+        ...(typeof req.user.email === 'string' && req.user.email
+          ? [{ userEmail: req.user.email.toLowerCase() }]
+          : []),
+      ],
+    })
       .sort({ createdAt: -1 })
       .limit(50)
       .lean();

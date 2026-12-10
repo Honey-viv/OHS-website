@@ -2,8 +2,21 @@ import jwt from 'jsonwebtoken';
 
 export const AUTH_COOKIE_NAME = 'ohs_token';
 
+const DEV_FALLBACK_SECRET = 'ohs-dev-jwt-secret-change-in-production';
+const PLACEHOLDER_SECRET = 'replace-with-a-strong-random-secret';
+
 export function getJwtSecret() {
-  return process.env.JWT_SECRET?.trim() || 'ohs-dev-jwt-secret-change-in-production';
+  const secret = process.env.JWT_SECRET?.trim();
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (!secret || secret === PLACEHOLDER_SECRET || secret.length < 32) {
+    if (isProd) {
+      throw new Error('JWT_SECRET must be set to a strong secret (at least 32 characters) in production.');
+    }
+    return secret && secret !== PLACEHOLDER_SECRET ? secret : DEV_FALLBACK_SECRET;
+  }
+
+  return secret;
 }
 
 export function getAuthCookieOptions() {
