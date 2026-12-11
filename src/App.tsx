@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AuthModal } from './components/AuthModal';
 import { FloatingContact } from './components/FloatingContact';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import type { ServiceId } from './data/siteData';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { TestimonialsFaqPage } from './pages/TestimonialsFaqPage';
@@ -41,6 +44,7 @@ function getInitialThemeFromBrowser(): ThemeMode {
 
 function AppContent() {
   const { language } = useLanguage();
+  const { requireAuthForAction } = useAuth();
   const [route, setRoute] = useState<RouteState>(() =>
     typeof window !== 'undefined'
       ? parseHashRoute(window.location.hash)
@@ -108,10 +112,12 @@ function AppContent() {
 
   const handleRequestService = useCallback(
     (serviceTitle?: string) => {
-      setRequestedService(serviceTitle);
-      navigate('contact');
+      requireAuthForAction(() => {
+        setRequestedService(serviceTitle);
+        navigate('contact');
+      });
     },
-    [navigate]
+    [navigate, requireAuthForAction]
   );
 
   const handleToggleTheme = useCallback(() => {
@@ -166,11 +172,15 @@ function AppContent() {
           {route.page === 'contact' && (
             <ContactPage preselectedService={requestedService} />
           )}
+          {route.page === 'profile' && (
+            <ProfilePage onRequestService={handleRequestService} />
+          )}
         </div>
       </main>
 
       <Footer theme={theme} onNavigate={navigate} />
       <FloatingContact />
+      <AuthModal />
     </div>
   );
 }
@@ -178,7 +188,9 @@ function AppContent() {
 export default function App() {
   return (
     <LanguageProvider>
-      <AppContent />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </LanguageProvider>
   );
 }

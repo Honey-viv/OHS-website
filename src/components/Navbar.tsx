@@ -37,6 +37,7 @@ export function Navbar({
     const activeEl = linkRefs.current[activePage];
     const navEl = navRef.current;
     if (!activeEl || !navEl) {
+      setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
       return;
     }
     setIndicator({
@@ -231,7 +232,10 @@ export function Navbar({
           </button>
 
           {/* Far-Right Sign In / Account Dropdown & Reminder Pop-Up */}
-          <NavbarAuthMenu onOpenChange={handleAuthOpenChange} />
+          <NavbarAuthMenu
+            onOpenChange={handleAuthOpenChange}
+            onOpenProfile={() => handleNavClick('profile')}
+          />
 
           <button
             type="button"

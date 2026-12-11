@@ -1,22 +1,54 @@
 export type AuthMode = 'signin' | 'signup';
 
+export type PreferredLocation = 'gurugram' | 'himachal' | '';
+
 export interface AuthUser {
   id?: string;
   email: string;
+  username?: string;
   displayName: string;
   initial: string;
+  phone?: string;
+  preferredLocation?: PreferredLocation;
   mode: AuthMode;
   signedInAt: string;
   createdAt?: string;
   inquiryCount?: number;
 }
 
+export interface UserInquiry {
+  _id: string;
+  fullName: string;
+  service: string;
+  serviceId?: string;
+  message: string;
+  deskId?: string;
+  deskDisplay?: string;
+  language?: string;
+  status: 'new' | 'contacted' | 'resolved';
+  createdAt: string;
+}
+
+export interface ProfileUpdateInput {
+  username: string;
+  phone: string;
+  preferredLocation: PreferredLocation;
+}
+
+export interface PasswordUpdateInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface AuthCredentialsInput {
+  username?: string;
   email: string;
   password: string;
 }
 
 export interface AuthValidationMessages {
+  usernameRequired?: string;
+  usernameTooShort?: string;
   emailRequired: string;
   emailInvalid: string;
   passwordRequired: string;
@@ -24,17 +56,20 @@ export interface AuthValidationMessages {
 }
 
 export interface AuthValidationErrors {
+  username?: string;
   email?: string;
   password?: string;
 }
 
 export const AUTH_STORAGE_KEY = 'ohs-auth-user';
 export const REMINDER_DISMISSED_KEY = 'ohs-signin-reminder-dismissed';
-export const REMINDER_DELAY_MS = 3200;
+export const REMINDER_DELAY_MS = 10000;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const DEFAULT_VALIDATION_MESSAGES: AuthValidationMessages = {
+  usernameRequired: 'Please enter a username.',
+  usernameTooShort: 'Username must be at least 2 characters.',
   emailRequired: 'Please enter your email address.',
   emailInvalid: 'Please enter a valid email address.',
   passwordRequired: 'Please enter your password.',
@@ -61,11 +96,21 @@ export function deriveInitialFromEmail(email: string): string {
 
 export function validateAuthCredentials(
   input: AuthCredentialsInput,
-  messages: AuthValidationMessages = DEFAULT_VALIDATION_MESSAGES
+  messages: AuthValidationMessages = DEFAULT_VALIDATION_MESSAGES,
+  mode: AuthMode = 'signin'
 ): AuthValidationErrors {
   const errors: AuthValidationErrors = {};
+  const username = (input.username ?? '').trim();
   const email = input.email.trim();
   const password = input.password;
+
+  if (mode === 'signup') {
+    if (!username) {
+      errors.username = messages.usernameRequired || DEFAULT_VALIDATION_MESSAGES.usernameRequired;
+    } else if (username.length < 2) {
+      errors.username = messages.usernameTooShort || DEFAULT_VALIDATION_MESSAGES.usernameTooShort;
+    }
+  }
 
   if (!email) {
     errors.email = messages.emailRequired;
@@ -83,7 +128,7 @@ export function validateAuthCredentials(
 }
 
 export function hasAuthValidationErrors(errors: AuthValidationErrors): boolean {
-  return Boolean(errors.email || errors.password);
+  return Boolean(errors.username || errors.email || errors.password);
 }
 
 export function createAuthUser(
@@ -159,9 +204,9 @@ export interface ApiAuthResponse {
 }
 
 export class ApiAuthError extends Error {
-  field?: 'email' | 'password';
+  field?: 'username' | 'email' | 'password';
 
-  constructor(message: string, field?: 'email' | 'password') {
+  constructor(message: string, field?: 'username' | 'email' | 'password') {
     super(message);
     this.name = 'ApiAuthError';
     this.field = field;
@@ -185,6 +230,7 @@ export async function apiAuthRequest(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
+      ...(mode === 'signup' ? { username: (input.username ?? '').trim() } : {}),
       email: input.email.trim(),
       password: input.password,
     }),
@@ -193,7 +239,7 @@ export async function apiAuthRequest(
   const data = (await response.json().catch(() => ({}))) as {
     user?: AuthUser;
     error?: string;
-    field?: 'email' | 'password';
+    field?: 'username' | 'email' | 'password';
   };
 
   if (!response.ok || !data.user) {
@@ -248,6 +294,69 @@ export async function apiSignOut(): Promise<void> {
       credentials: 'include',
     });
   } catch {
-    // Ignore network errors on signout
+  }
+}
+
+export async function fetchMyInquiries(): Promise<UserInquiry[]> {
+  const endpoint = `${getApiBaseUrl()}/api/inquiries`;
+  const response = await fetch(endpoint, {
+    method: 'GET',
+    credentials: 'include',
+  });
+  const data = (await response.json().catch(() => ({}))) as {
+    inquiries?: UserInquiry[];
+    error?: string;
+  };
+  if (!response.ok) {
+    throw new Error(data.error || 'Failed to load inquiries.');
+  }
+  return Array.isArray(data.inquiries) ? data.inquiries : [];
+}
+
+export async function updateUserProfile(
+  input: ProfileUpdateInput
+): Promise<AuthUser> {
+  const endpoint = `${getApiBaseUrl()}/api/auth/me`;
+  const response = await fetch(endpoint, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      username: input.username.trim(),
+      phone: input.phone.trim(),
+      preferredLocation: input.preferredLocation,
+    }),
+  });
+  const data = (await response.json().catch(() => ({}))) as {
+    user?: AuthUser;
+    error?: string;
+    field?: string;
+  };
+  if (!response.ok || !data.user) {
+    throw new Error(data.error || 'Failed to update profile.');
+  }
+  return data.user;
+}
+
+export async function updateUserPassword(
+  input: PasswordUpdateInput
+): Promise<void> {
+  const endpoint = `${getApiBaseUrl()}/api/auth/password`;
+  const response = await fetch(endpoint, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
+  const data = (await response.json().catch(() => ({}))) as {
+    ok?: boolean;
+    error?: string;
+  };
+  if (!response.ok) {
+    throw new Error(data.error || 'Failed to update password.');
   }
 }

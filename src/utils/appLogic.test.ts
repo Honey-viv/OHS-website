@@ -29,6 +29,7 @@ import {
   deriveInitialFromEmail,
   hasAuthValidationErrors,
   parseStoredAuthUser,
+  REMINDER_DELAY_MS,
   shouldShowSignInReminder,
   validateAuthCredentials,
 } from './auth';
@@ -62,6 +63,7 @@ import {
 test('parseHashRoute handles empty, standard pages, service deep-links, and unknown hashes', () => {
   assert.deepEqual(parseHashRoute(''), { page: 'home' });
   assert.deepEqual(parseHashRoute('#about'), { page: 'about' });
+  assert.deepEqual(parseHashRoute('#profile'), { page: 'profile' });
   assert.deepEqual(parseHashRoute('#services/career-counselling'), {
     page: 'services',
     sectionId: 'career-counselling',
@@ -414,6 +416,21 @@ test('auth helpers validate email/password, derive initials/names, parse storage
   });
   assert.equal(hasAuthValidationErrors(validErrors), false);
 
+  const missingUsernameErrors = validateAuthCredentials(
+    { username: ' ', email: 'client@oddhourssolutions.in', password: 'secret123' },
+    undefined,
+    'signup'
+  );
+  assert.equal(hasAuthValidationErrors(missingUsernameErrors), true);
+  assert.ok(missingUsernameErrors.username);
+
+  const validSignupErrors = validateAuthCredentials(
+    { username: 'Rohan Sharma', email: 'client@oddhourssolutions.in', password: 'secret123' },
+    undefined,
+    'signup'
+  );
+  assert.equal(hasAuthValidationErrors(validSignupErrors), false);
+
   const created = createAuthUser(
     '  Client.One@Example.COM ',
     'signup',
@@ -433,6 +450,7 @@ test('auth helpers validate email/password, derive initials/names, parse storage
   assert.equal(shouldShowSignInReminder(null, null), true);
   assert.equal(shouldShowSignInReminder(null, '1'), false);
   assert.equal(shouldShowSignInReminder(created, null), false);
+  assert.equal(REMINDER_DELAY_MS, 10000);
 });
 
 test('Reviews & FAQ label is used consistently across navigation and page heading', () => {

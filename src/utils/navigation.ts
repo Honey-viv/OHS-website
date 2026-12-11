@@ -6,7 +6,8 @@ export type PageId =
   | 'services'
   | 'projects'
   | 'testimonials'
-  | 'contact';
+  | 'contact'
+  | 'profile';
 
 export interface RouteState {
   page: PageId;
@@ -29,6 +30,7 @@ const VALID_PAGES = new Set<PageId>([
   'projects',
   'testimonials',
   'contact',
+  'profile',
 ]);
 
 const VALID_SERVICE_IDS = new Set<ServiceId>([

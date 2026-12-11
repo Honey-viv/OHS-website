@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { ServiceMediaBanner } from '../components/ServiceMediaBanner';
 import { SITE_CONFIG } from '../config/siteConfig';
+import { useAuth } from '../context/AuthContext';
 import type { ServiceId } from '../data/siteData';
 import { getLocalizedServices } from '../i18n/contentTranslations';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -24,6 +25,7 @@ export function ServicesPage({
   onRequestService,
 }: ServicesPageProps) {
   const { language, t } = useLanguage();
+  const { user, requireAuthForAction } = useAuth();
   const services = getLocalizedServices(language);
 
   const [activeServiceId, setActiveServiceId] = useState<ServiceId>(
@@ -310,6 +312,18 @@ export function ServicesPage({
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(event) => {
+                              if (!user) {
+                                event.preventDefault();
+                                const targetUrl = buildServiceWhatsAppUrl(
+                                  SITE_CONFIG.contact.phones[0].digits,
+                                  service.title
+                                );
+                                requireAuthForAction(() => {
+                                  window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                                });
+                              }
+                            }}
                             className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F27D16] hover:bg-[#D96B0B] px-4 py-2.5 text-sm font-semibold text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#F27D16] dark:focus-visible:ring-offset-[#112026]"
                           >
                             <MessageCircle

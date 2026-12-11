@@ -202,6 +202,8 @@ export interface UiTranslations {
     tabListAria: string;
     signInTab: string;
     createAccountTab: string;
+    usernameLabel: string;
+    usernamePlaceholder: string;
     emailLabel: string;
     emailPlaceholder: string;
     passwordLabel: string;
@@ -211,16 +213,62 @@ export interface UiTranslations {
     submitButton: string;
     signedInLabel: string;
     savedInquiriesHint: string;
+    viewProfileButton: string;
     signOutButton: string;
     signedInToast: (email: string) => string;
     signedOutToast: string;
     dismissToastAria: string;
     validation: {
+      usernameRequired: string;
+      usernameTooShort: string;
       emailRequired: string;
       emailInvalid: string;
       passwordRequired: string;
       passwordTooShort: string;
     };
+  };
+  profile: {
+    eyebrow: string;
+    heading: string;
+    intro: string;
+    signedOutTitle: string;
+    signedOutBody: string;
+    signedOutCta: string;
+    memberSinceLabel: string;
+    totalRequestsLabel: string;
+    activeRequestsLabel: string;
+    resolvedRequestsLabel: string;
+    detailsHeading: string;
+    detailsIntro: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    preferredOfficeLabel: string;
+    officeNoneOption: string;
+    officeGurugramOption: string;
+    officeHimachalOption: string;
+    saveProfileButton: string;
+    savingProfileButton: string;
+    profileSavedMessage: string;
+    securityHeading: string;
+    securityIntro: string;
+    currentPasswordLabel: string;
+    newPasswordLabel: string;
+    updatePasswordButton: string;
+    updatingPasswordButton: string;
+    passwordUpdatedMessage: string;
+    inquiriesHeading: string;
+    inquiriesIntro: string;
+    newInquiryButton: string;
+    filterAll: string;
+    statusNew: string;
+    statusContacted: string;
+    statusResolved: string;
+    loadingInquiries: string;
+    emptyInquiriesTitle: string;
+    emptyInquiriesBody: string;
+    emptyInquiriesCta: string;
+    deskLabel: string;
+    followUpWhatsapp: string;
   };
 }
 
@@ -243,6 +291,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
         projects: 'Projects',
         testimonials: 'Reviews & FAQ',
         contact: 'Contact',
+        profile: 'My Profile',
       },
       contactCta: 'Contact Us',
       currentPageBadge: 'Current',
@@ -468,6 +517,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       tabListAria: 'Account action',
       signInTab: 'Sign In',
       createAccountTab: 'Create Account',
+      usernameLabel: 'Username',
+      usernamePlaceholder: 'Enter your name or username',
       emailLabel: 'Email',
       emailPlaceholder: 'you@example.com',
       passwordLabel: 'Password',
@@ -478,16 +529,65 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       signedInLabel: 'Signed in',
       savedInquiriesHint:
         'Your email is ready for faster 24×07×365 inquiry updates.',
+      viewProfileButton: 'My Profile & Requests',
       signOutButton: 'Sign Out',
       signedInToast: (email) => `Signed in as ${email}`,
       signedOutToast: 'Signed out successfully',
       dismissToastAria: 'Dismiss notification',
       validation: {
+        usernameRequired: 'Please enter a username.',
+        usernameTooShort: 'Username must be at least 2 characters.',
         emailRequired: 'Please enter your email address.',
         emailInvalid: 'Please enter a valid email address.',
         passwordRequired: 'Please enter your password.',
         passwordTooShort: 'Password must be at least 6 characters.',
       },
+    },
+    profile: {
+      eyebrow: '06 · CUSTOMER ACCOUNT',
+      heading: 'My Profile & Service Requests',
+      intro:
+        'Manage your account details, preferred OHS desk, and track every service inquiry submitted from your account.',
+      signedOutTitle: 'Sign in to view your profile',
+      signedOutBody:
+        'Create an account or sign in to view your saved profile details and track your 24×07×365 service requests.',
+      signedOutCta: 'Sign In / Create Account',
+      memberSinceLabel: 'Member Since',
+      totalRequestsLabel: 'Total Requests',
+      activeRequestsLabel: 'Active',
+      resolvedRequestsLabel: 'Resolved',
+      detailsHeading: 'Personal Details',
+      detailsIntro: 'Keep your name, WhatsApp number, and preferred branch up to date.',
+      phoneLabel: 'Phone / WhatsApp Number',
+      phonePlaceholder: '+91 98XXX XXXXX',
+      preferredOfficeLabel: 'Preferred Office',
+      officeNoneOption: 'No preference',
+      officeGurugramOption: 'Head Office — Gurugram',
+      officeHimachalOption: 'Branch — Himachal Pradesh',
+      saveProfileButton: 'Save Changes',
+      savingProfileButton: 'Saving...',
+      profileSavedMessage: 'Profile updated successfully.',
+      securityHeading: 'Account Security',
+      securityIntro: 'Update your account password anytime.',
+      currentPasswordLabel: 'Current Password',
+      newPasswordLabel: 'New Password (min. 6 chars)',
+      updatePasswordButton: 'Update Password',
+      updatingPasswordButton: 'Updating...',
+      passwordUpdatedMessage: 'Password updated successfully.',
+      inquiriesHeading: 'My Service Requests',
+      inquiriesIntro: 'Live status of inquiries sent through Odd Hours Solutions.',
+      newInquiryButton: 'New Request',
+      filterAll: 'All',
+      statusNew: 'New',
+      statusContacted: 'Contacted',
+      statusResolved: 'Resolved',
+      loadingInquiries: 'Loading your service requests...',
+      emptyInquiriesTitle: 'No service requests yet',
+      emptyInquiriesBody:
+        'When you submit an inquiry from Contact or Services, it will appear here with live status tracking.',
+      emptyInquiriesCta: 'Request a Service',
+      deskLabel: 'Desk',
+      followUpWhatsapp: 'Follow up on WhatsApp',
     },
   },
 
@@ -509,6 +609,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
         projects: 'ਪ੍ਰੋਜੈਕਟ',
         testimonials: 'ਸਮੀਖਿਆਵਾਂ ਅਤੇ FAQ',
         contact: 'ਸੰਪਰਕ',
+        profile: 'ਮੇਰਾ ਪ੍ਰੋਫਾਈਲ',
       },
       contactCta: 'ਸੰਪਰਕ ਕਰੋ',
       currentPageBadge: 'ਮੌਜੂਦਾ',
@@ -734,6 +835,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       tabListAria: 'ਖਾਤਾ ਵਿਕਲਪ',
       signInTab: 'ਸਾਈਨ ਇਨ',
       createAccountTab: 'ਖਾਤਾ ਬਣਾਓ',
+      usernameLabel: 'ਯੂਜ਼ਰਨੇਮ',
+      usernamePlaceholder: 'ਆਪਣਾ ਨਾਮ ਜਾਂ ਯੂਜ਼ਰਨੇਮ ਦਰਜ ਕਰੋ',
       emailLabel: 'ਈਮੇਲ',
       emailPlaceholder: 'you@example.com',
       passwordLabel: 'ਪਾਸਵਰਡ',
@@ -744,16 +847,65 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       signedInLabel: 'ਸਾਈਨ ਇਨ ਕੀਤਾ ਗਿਆ',
       savedInquiriesHint:
         'ਤੁਹਾਡੀ ਈਮੇਲ ਤੇਜ਼ 24×07×365 ਪੁੱਛਗਿੱਛ ਅੱਪਡੇਟ ਲਈ ਤਿਆਰ ਹੈ।',
+      viewProfileButton: 'ਮੇਰਾ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਬੇਨਤੀਆਂ',
       signOutButton: 'ਸਾਈਨ ਆਊਟ',
       signedInToast: (email) => `${email} ਵਜੋਂ ਸਾਈਨ ਇਨ ਕੀਤਾ ਗਿਆ`,
       signedOutToast: 'ਸਫਲਤਾਪੂਰਵਕ ਸਾਈਨ ਆਊਟ ਕੀਤਾ ਗਿਆ',
       dismissToastAria: 'ਸੂਚਨਾ ਬੰਦ ਕਰੋ',
       validation: {
+        usernameRequired: 'ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਯੂਜ਼ਰਨੇਮ ਦਰਜ ਕਰੋ।',
+        usernameTooShort: 'ਯੂਜ਼ਰਨੇਮ ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
         emailRequired: 'ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਈਮੇਲ ਪਤਾ ਦਰਜ ਕਰੋ।',
         emailInvalid: 'ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਸਹੀ ਈਮੇਲ ਪਤਾ ਦਰਜ ਕਰੋ।',
         passwordRequired: 'ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ।',
         passwordTooShort: 'ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
       },
+    },
+    profile: {
+      eyebrow: '06 · ਗਾਹਕ ਖਾਤਾ',
+      heading: 'ਮੇਰਾ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਸੇਵਾ ਬੇਨਤੀਆਂ',
+      intro:
+        'ਆਪਣੇ ਖਾਤੇ ਦੇ ਵੇਰਵੇ, ਤਰਜੀਹੀ OHS ਦਫ਼ਤਰ ਪ੍ਰਬੰਧਿਤ ਕਰੋ, ਅਤੇ ਆਪਣੇ ਖਾਤੇ ਤੋਂ ਭੇਜੀ ਹਰ ਸੇਵਾ ਪੁੱਛਗਿੱਛ ਦੀ ਸਥਿਤੀ ਦੇਖੋ।',
+      signedOutTitle: 'ਆਪਣਾ ਪ੍ਰੋਫਾਈਲ ਦੇਖਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ',
+      signedOutBody:
+        'ਆਪਣੇ ਪ੍ਰੋਫਾਈਲ ਵੇਰਵੇ ਅਤੇ 24×07×365 ਸੇਵਾ ਬੇਨਤੀਆਂ ਦੇਖਣ ਲਈ ਖਾਤਾ ਬਣਾਓ ਜਾਂ ਸਾਈਨ ਇਨ ਕਰੋ।',
+      signedOutCta: 'ਸਾਈਨ ਇਨ / ਖਾਤਾ ਬਣਾਓ',
+      memberSinceLabel: 'ਮੈਂਬਰ ਬਣੇ',
+      totalRequestsLabel: 'ਕੁੱਲ ਬੇਨਤੀਆਂ',
+      activeRequestsLabel: 'ਸਰਗਰਮ',
+      resolvedRequestsLabel: 'ਹੱਲ ਹੋਈਆਂ',
+      detailsHeading: 'ਨਿੱਜੀ ਵੇਰਵੇ',
+      detailsIntro: 'ਆਪਣਾ ਨਾਮ, ਵਟਸਐਪ ਨੰਬਰ ਅਤੇ ਤਰਜੀਹੀ ਸ਼ਾਖਾ ਅੱਪਡੇਟ ਰੱਖੋ।',
+      phoneLabel: 'ਫ਼ੋਨ / ਵਟਸਐਪ ਨੰਬਰ',
+      phonePlaceholder: '+91 98XXX XXXXX',
+      preferredOfficeLabel: 'ਤਰਜੀਹੀ ਦਫ਼ਤਰ',
+      officeNoneOption: 'ਕੋਈ ਤਰਜੀਹ ਨਹੀਂ',
+      officeGurugramOption: 'ਮੁੱਖ ਦਫ਼ਤਰ — ਗੁਰੂਗ੍ਰਾਮ',
+      officeHimachalOption: 'ਸ਼ਾਖਾ — ਹਿਮਾਚਲ ਪ੍ਰਦੇਸ਼',
+      saveProfileButton: 'ਤਬਦੀਲੀਆਂ ਸੁਰੱਖਿਅਤ ਕਰੋ',
+      savingProfileButton: 'ਸੁਰੱਖਿਅਤ ਹੋ ਰਿਹਾ ਹੈ...',
+      profileSavedMessage: 'ਪ੍ਰੋਫਾਈਲ ਸਫਲਤਾਪੂਰਵਕ ਅੱਪਡੇਟ ਹੋ ਗਿਆ।',
+      securityHeading: 'ਖਾਤਾ ਸੁਰੱਖਿਆ',
+      securityIntro: 'ਕਿਸੇ ਵੀ ਸਮੇਂ ਆਪਣਾ ਪਾਸਵਰਡ ਬਦਲੋ।',
+      currentPasswordLabel: 'ਮੌਜੂਦਾ ਪਾਸਵਰਡ',
+      newPasswordLabel: 'ਨਵਾਂ ਪਾਸਵਰਡ (ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰ)',
+      updatePasswordButton: 'ਪਾਸਵਰਡ ਅੱਪਡੇਟ ਕਰੋ',
+      updatingPasswordButton: 'ਅੱਪਡੇਟ ਹੋ ਰਿਹਾ ਹੈ...',
+      passwordUpdatedMessage: 'ਪਾਸਵਰਡ ਸਫਲਤਾਪੂਰਵਕ ਅੱਪਡੇਟ ਹੋ ਗਿਆ।',
+      inquiriesHeading: 'ਮੇਰੀਆਂ ਸੇਵਾ ਬੇਨਤੀਆਂ',
+      inquiriesIntro: 'ਔਡ ਆਵਰਜ਼ ਸੋਲਿਊਸ਼ਨਜ਼ ਰਾਹੀਂ ਭੇਜੀਆਂ ਪੁੱਛਗਿੱਛਾਂ ਦੀ ਲਾਈਵ ਸਥਿਤੀ।',
+      newInquiryButton: 'ਨਵੀਂ ਬੇਨਤੀ',
+      filterAll: 'ਸਭ',
+      statusNew: 'ਨਵੀਂ',
+      statusContacted: 'ਸੰਪਰਕ ਕੀਤਾ',
+      statusResolved: 'ਹੱਲ ਹੋਈ',
+      loadingInquiries: 'ਤੁਹਾਡੀਆਂ ਸੇਵਾ ਬੇਨਤੀਆਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...',
+      emptyInquiriesTitle: 'ਅਜੇ ਕੋਈ ਸੇਵਾ ਬੇਨਤੀ ਨਹੀਂ',
+      emptyInquiriesBody:
+        'ਜਦੋਂ ਤੁਸੀਂ ਸੰਪਰਕ ਜਾਂ ਸੇਵਾਵਾਂ ਤੋਂ ਪੁੱਛਗਿੱਛ ਭੇਜੋਗੇ, ਤਾਂ ਉਹ ਇੱਥੇ ਲਾਈਵ ਸਥਿਤੀ ਨਾਲ ਦਿਖਾਈ ਦੇਵੇਗੀ।',
+      emptyInquiriesCta: 'ਸੇਵਾ ਦੀ ਬੇਨਤੀ ਕਰੋ',
+      deskLabel: 'ਡੈਸਕ',
+      followUpWhatsapp: 'ਵਟਸਐਪ ਤੇ ਫਾਲੋ-ਅੱਪ ਕਰੋ',
     },
   },
 
@@ -775,6 +927,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
         projects: 'प्रोजेक्ट्स',
         testimonials: 'समीक्षाएं व FAQ',
         contact: 'संपर्क',
+        profile: 'मेरी प्रोफ़ाइल',
       },
       contactCta: 'संपर्क करें',
       currentPageBadge: 'वर्तमान',
@@ -1000,6 +1153,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       tabListAria: 'खाता विकल्प',
       signInTab: 'साइन इन',
       createAccountTab: 'खाता बनाएं',
+      usernameLabel: 'यूज़रनेम',
+      usernamePlaceholder: 'अपना नाम या यूज़रनेम दर्ज करें',
       emailLabel: 'ईमेल',
       emailPlaceholder: 'you@example.com',
       passwordLabel: 'पासवर्ड',
@@ -1010,16 +1165,65 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       signedInLabel: 'साइन इन हैं',
       savedInquiriesHint:
         'आपका ईमेल तेज़ 24×07×365 पूछताछ अपडेट के लिए तैयार है।',
+      viewProfileButton: 'मेरी प्रोफ़ाइल और अनुरोध',
       signOutButton: 'साइन आउट',
       signedInToast: (email) => `${email} के रूप में साइन इन किया गया`,
       signedOutToast: 'सफलतापूर्वक साइन आउट हो गए',
       dismissToastAria: 'सूचना बंद करें',
       validation: {
+        usernameRequired: 'कृपया अपना यूज़रनेम दर्ज करें।',
+        usernameTooShort: 'यूज़रनेम कम से कम 2 अक्षरों का होना चाहिए।',
         emailRequired: 'कृपया अपना ईमेल पता दर्ज करें।',
         emailInvalid: 'कृपया एक वैध ईमेल पता दर्ज करें।',
         passwordRequired: 'कृपया अपना पासवर्ड दर्ज करें।',
         passwordTooShort: 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।',
       },
+    },
+    profile: {
+      eyebrow: '06 · ग्राहक खाता',
+      heading: 'मेरी प्रोफ़ाइल और सेवा अनुरोध',
+      intro:
+        'अपने खाते का विवरण, पसंदीदा OHS डेस्क प्रबंधित करें, और अपने खाते से भेजी गई हर सेवा पूछताछ की स्थिति देखें।',
+      signedOutTitle: 'अपनी प्रोफ़ाइल देखने के लिए साइन इन करें',
+      signedOutBody:
+        'अपनी प्रोफ़ाइल जानकारी और 24×07×365 सेवा अनुरोध देखने के लिए खाता बनाएं या साइन इन करें।',
+      signedOutCta: 'साइन इन / खाता बनाएं',
+      memberSinceLabel: 'सदस्य बने',
+      totalRequestsLabel: 'कुल अनुरोध',
+      activeRequestsLabel: 'सक्रिय',
+      resolvedRequestsLabel: 'पूर्ण',
+      detailsHeading: 'व्यक्तिगत विवरण',
+      detailsIntro: 'अपना नाम, व्हाट्सएप नंबर और पसंदीदा शाखा अपडेट रखें।',
+      phoneLabel: 'फ़ोन / व्हाट्सएप नंबर',
+      phonePlaceholder: '+91 98XXX XXXXX',
+      preferredOfficeLabel: 'पसंदीदा कार्यालय',
+      officeNoneOption: 'कोई प्राथमिकता नहीं',
+      officeGurugramOption: 'मुख्य कार्यालय — गुरुग्राम',
+      officeHimachalOption: 'शाखा — हिमाचल प्रदेश',
+      saveProfileButton: 'बदलाव सहेजें',
+      savingProfileButton: 'सहेजा जा रहा है...',
+      profileSavedMessage: 'प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई।',
+      securityHeading: 'खाता सुरक्षा',
+      securityIntro: 'किसी भी समय अपना पासवर्ड बदलें।',
+      currentPasswordLabel: 'वर्तमान पासवर्ड',
+      newPasswordLabel: 'नया पासवर्ड (न्यूनतम 6 अक्षर)',
+      updatePasswordButton: 'पासवर्ड अपडेट करें',
+      updatingPasswordButton: 'अपडेट हो रहा है...',
+      passwordUpdatedMessage: 'पासवर्ड सफलतापूर्वक अपडेट हो गया।',
+      inquiriesHeading: 'मेरे सेवा अनुरोध',
+      inquiriesIntro: 'ऑड आवर्स सॉल्यूशंस को भेजे गए अनुरोधों की लाइव स्थिति।',
+      newInquiryButton: 'नया अनुरोध',
+      filterAll: 'सभी',
+      statusNew: 'नया',
+      statusContacted: 'संपर्क किया गया',
+      statusResolved: 'पूर्ण',
+      loadingInquiries: 'आपके सेवा अनुरोध लोड हो रहे हैं...',
+      emptyInquiriesTitle: 'अभी तक कोई सेवा अनुरोध नहीं',
+      emptyInquiriesBody:
+        'जब आप संपर्क या सेवाओं से पूछताछ भेजेंगे, तो वह लाइव स्थिति के साथ यहां दिखाई देगी।',
+      emptyInquiriesCta: 'सेवा का अनुरोध करें',
+      deskLabel: 'डेस्क',
+      followUpWhatsapp: 'व्हाट्सएप पर फॉलो-अप करें',
     },
   },
 };

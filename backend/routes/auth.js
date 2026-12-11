@@ -41,9 +41,16 @@ function ensureDbReady(res) {
 router.post('/signup', async (req, res) => {
   if (!ensureDbReady(res)) return;
 
+  const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
+  if (username.length < 2 || username.length > 40) {
+    return res.status(400).json({
+      field: 'username',
+      error: 'Please enter a username (2 to 40 characters).',
+    });
+  }
   if (!email || !EMAIL_PATTERN.test(email)) {
     return res.status(400).json({ field: 'email', error: 'Please enter a valid email address.' });
   }
@@ -64,10 +71,11 @@ router.post('/signup', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({
+      username,
       email,
       passwordHash,
-      displayName: deriveDisplayName(email),
-      initial: deriveInitial(email),
+      displayName: username,
+      initial: deriveInitial(username),
       mode: 'signup',
       lastSignedInAt: new Date(),
     });
@@ -148,6 +156,119 @@ router.get('/me', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('[Auth] Profile lookup error:', error);
     return res.status(500).json({ error: 'Failed to load profile.' });
+  }
+});
+
+router.patch('/me', requireAuth, async (req, res) => {
+  if (!ensureDbReady(res)) return;
+
+  const hasUsername = typeof req.body?.username === 'string';
+  const username = hasUsername ? req.body.username.trim() : undefined;
+  const hasPhone = typeof req.body?.phone === 'string';
+  const phone = hasPhone ? req.body.phone.trim() : undefined;
+  const hasLocation = typeof req.body?.preferredLocation === 'string';
+  const preferredLocation = hasLocation ? req.body.preferredLocation.trim() : undefined;
+
+  if (hasUsername && (username.length < 2 || username.length > 40)) {
+    return res.status(400).json({
+      field: 'username',
+      error: 'Please enter a username (2 to 40 characters).',
+    });
+  }
+
+  if (hasPhone && phone.length > 0 && !/^[+\d\s()-]{7,20}$/.test(phone)) {
+    return res.status(400).json({
+      field: 'phone',
+      error: 'Please enter a valid phone or WhatsApp number.',
+    });
+  }
+
+  if (
+    hasLocation &&
+    preferredLocation !== '' &&
+    preferredLocation !== 'gurugram' &&
+    preferredLocation !== 'himachal'
+  ) {
+    return res.status(400).json({
+      field: 'preferredLocation',
+      error: 'Invalid preferred office location.',
+    });
+  }
+
+  try {
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    if (hasUsername && username) {
+      user.username = username;
+      user.displayName = username;
+      user.initial = deriveInitial(username);
+    }
+    if (hasPhone) {
+      user.phone = phone;
+    }
+    if (hasLocation) {
+      user.preferredLocation = preferredLocation;
+    }
+
+    await user.save();
+    const inquiryCount = await Inquiry.countDocuments({ userId: user._id });
+
+    return res.json({
+      user: {
+        ...user.toAuthPayload(),
+        inquiryCount,
+      },
+    });
+  } catch (error) {
+    console.error('[Auth] Profile update error:', error);
+    return res.status(500).json({ error: 'Failed to update profile.' });
+  }
+});
+
+router.patch('/password', requireAuth, async (req, res) => {
+  if (!ensureDbReady(res)) return;
+
+  const currentPassword =
+    typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+  const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+
+  if (currentPassword.length < 6) {
+    return res.status(400).json({
+      field: 'currentPassword',
+      error: 'Please enter your current password.',
+    });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({
+      field: 'newPassword',
+      error: 'New password must be at least 6 characters.',
+    });
+  }
+
+  try {
+    const user = await User.findById(req.user.userId).select('+passwordHash');
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matches) {
+      return res.status(401).json({
+        field: 'currentPassword',
+        error: 'Current password is incorrect.',
+      });
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    return res.json({ ok: true });
+  } catch (error) {
+    console.error('[Auth] Password update error:', error);
+    return res.status(500).json({ error: 'Failed to update password.' });
   }
 });
 

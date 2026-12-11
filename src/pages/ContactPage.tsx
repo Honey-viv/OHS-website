@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LivePulseDot } from '../components/LivePulseDot';
 import { SITE_CONFIG } from '../config/siteConfig';
+import { useAuth } from '../context/AuthContext';
 import { SERVICES, type ServiceId } from '../data/siteData';
 import {
   getLocalizedLocations,
@@ -43,6 +44,7 @@ function resolveServiceId(value?: string): ServiceId {
 
 export function ContactPage({ preselectedService }: ContactPageProps) {
   const { language, t } = useLanguage();
+  const { user, requireAuthForAction } = useAuth();
   const services = getLocalizedServices(language);
   const locations = getLocalizedLocations(language);
 
@@ -76,6 +78,15 @@ export function ContactPage({ preselectedService }: ContactPageProps) {
     }
   }, [preselectedService]);
 
+  useEffect(() => {
+    if (user && !fullName.trim()) {
+      const preferredName = user.username || user.displayName;
+      if (preferredName) {
+        setFullName(preferredName);
+      }
+    }
+  }, [user, fullName]);
+
   const activeService =
     services.find((s) => s.id === selectedServiceId) ?? services[0];
 
@@ -104,46 +115,46 @@ export function ContactPage({ preselectedService }: ContactPageProps) {
       message,
     });
 
-    setPreparedInquiry({
-      name: fullName.trim(),
-      service: activeService.title,
-      deskDisplay: activeDesk.display,
-      whatsappUrl,
-    });
-
-    // Launch via real anchor element (avoids window.open while still opening WhatsApp cleanly)
-    if (hiddenLaunchAnchorRef.current) {
-      hiddenLaunchAnchorRef.current.href = whatsappUrl;
-      hiddenLaunchAnchorRef.current.click();
-    }
-
-    // Persist inquiry to backend database in the background without blocking WhatsApp launch
-    try {
-      const env = (import.meta as { env?: { VITE_API_BASE_URL?: string } }).env;
-      const apiBase = env?.VITE_API_BASE_URL ? env.VITE_API_BASE_URL.replace(/\/+$/, '') : '';
-      void fetch(`${apiBase}/api/inquiries`, {
-        method: 'POST',
-        credentials: 'include',
-        keepalive: true,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          service: activeService.title,
-          serviceId: activeService.id,
-          message: message.trim(),
-          deskId: activeDesk.id,
-          deskDisplay: activeDesk.display,
-          language,
-          source: 'contact_form',
-        }),
-      }).catch(() => {
-        // Non-blocking background persistence
+    const submitInquiry = () => {
+      setPreparedInquiry({
+        name: fullName.trim(),
+        service: activeService.title,
+        deskDisplay: activeDesk.display,
+        whatsappUrl,
       });
-    } catch {
-      // Ignore network errors
-    }
+
+      if (hiddenLaunchAnchorRef.current) {
+        hiddenLaunchAnchorRef.current.href = whatsappUrl;
+        hiddenLaunchAnchorRef.current.click();
+      }
+
+      try {
+        const env = (import.meta as { env?: { VITE_API_BASE_URL?: string } }).env;
+        const apiBase = env?.VITE_API_BASE_URL ? env.VITE_API_BASE_URL.replace(/\/+$/, '') : '';
+        void fetch(`${apiBase}/api/inquiries`, {
+          method: 'POST',
+          credentials: 'include',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            fullName: fullName.trim(),
+            service: activeService.title,
+            serviceId: activeService.id,
+            message: message.trim(),
+            deskId: activeDesk.id,
+            deskDisplay: activeDesk.display,
+            language,
+            source: 'contact_form',
+          }),
+        }).catch(() => {
+        });
+      } catch {
+      }
+    };
+
+    requireAuthForAction(submitInquiry);
   };
 
   return (
