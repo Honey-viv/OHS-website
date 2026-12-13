@@ -40,6 +40,25 @@ export interface PasswordUpdateInput {
   newPassword: string;
 }
 
+export interface CustomerReview {
+  id: string;
+  name: string;
+  role: string;
+  serviceTag: string;
+  rating: number;
+  quote: string;
+  status?: 'pending' | 'approved' | 'rejected';
+  createdAt?: string;
+}
+
+export interface ReviewSubmissionInput {
+  name: string;
+  role: string;
+  serviceTag: string;
+  rating: number;
+  quote: string;
+}
+
 export interface AuthCredentialsInput {
   username?: string;
   email: string;
@@ -359,4 +378,67 @@ export async function updateUserPassword(
   if (!response.ok) {
     throw new Error(data.error || 'Failed to update password.');
   }
+}
+
+export async function fetchApprovedReviews(): Promise<CustomerReview[]> {
+  try {
+    const endpoint = `${getApiBaseUrl()}/api/reviews`;
+    const response = await fetch(endpoint, { method: 'GET' });
+    if (!response.ok) {
+      return [];
+    }
+    const data = (await response.json().catch(() => ({}))) as {
+      reviews?: CustomerReview[];
+    };
+    return Array.isArray(data.reviews) ? data.reviews : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMyReviews(): Promise<CustomerReview[]> {
+  try {
+    const endpoint = `${getApiBaseUrl()}/api/reviews/mine`;
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      return [];
+    }
+    const data = (await response.json().catch(() => ({}))) as {
+      reviews?: CustomerReview[];
+    };
+    return Array.isArray(data.reviews) ? data.reviews : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function submitCustomerReview(
+  input: ReviewSubmissionInput
+): Promise<CustomerReview> {
+  const endpoint = `${getApiBaseUrl()}/api/reviews`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: input.name.trim(),
+      role: input.role.trim(),
+      serviceTag: input.serviceTag.trim(),
+      rating: input.rating,
+      quote: input.quote.trim(),
+    }),
+  });
+  const data = (await response.json().catch(() => ({}))) as {
+    review?: CustomerReview;
+    error?: string;
+  };
+  if (!response.ok || !data.review) {
+    throw new Error(data.error || 'Failed to submit review.');
+  }
+  return data.review;
 }

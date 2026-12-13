@@ -105,3 +105,26 @@ export function requireAuth(req, res, next) {
   req.user = payload;
   return next();
 }
+
+export function isAdminEmail(email) {
+  if (!email || typeof email !== 'string') {
+    return false;
+  }
+  const list = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(email.trim().toLowerCase());
+}
+
+export function requireAdmin(req, res, next) {
+  const payload = extractOptionalUser(req);
+  if (!payload) {
+    return res.status(401).json({ error: 'Authentication required.' });
+  }
+  if (!isAdminEmail(payload.email)) {
+    return res.status(403).json({ error: 'Admin access required.' });
+  }
+  req.user = payload;
+  return next();
+}

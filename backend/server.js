@@ -7,6 +7,7 @@ import { connectDatabase, isDatabaseConnected } from './config/db.js';
 import { getJwtSecret } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import inquiryRoutes from './routes/inquiries.js';
+import reviewRoutes from './routes/reviews.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5001;
@@ -30,6 +31,14 @@ const inquiryLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many inquiry requests. Please try again shortly.' },
+});
+
+const reviewLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please try again shortly.' },
 });
 
 app.set('trust proxy', 1);
@@ -59,6 +68,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/inquiries', inquiryLimiter, inquiryRoutes);
+app.use('/api/reviews', reviewLimiter, reviewRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });

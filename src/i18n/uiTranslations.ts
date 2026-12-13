@@ -122,6 +122,21 @@ export interface UiTranslations {
     reviewsHeading: string;
     ratingSummary: string;
     starsAria: (rating: number) => string;
+    shareEyebrow: string;
+    shareHeading: string;
+    shareIntro: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    roleLabel: string;
+    rolePlaceholder: string;
+    serviceLabel: string;
+    ratingLabel: string;
+    quoteLabel: string;
+    quotePlaceholder: string;
+    submitButton: string;
+    submittingButton: string;
+    submittedSuccess: string;
+    pendingBadge: string;
     faqEyebrow: string;
     faqHeading: string;
     faqIntro: string;
@@ -430,6 +445,23 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       reviewsHeading: 'Client & Student Reviews',
       ratingSummary: '5.0 average rating across 6 featured reviews',
       starsAria: (rating) => `${rating} out of 5 stars`,
+      shareEyebrow: 'Share Your Experience',
+      shareHeading: 'Leave a Verified Review',
+      shareIntro:
+        'Only signed-in clients can submit a review, and every review is verified before appearing publicly.',
+      nameLabel: 'Your Name',
+      namePlaceholder: 'Enter your name',
+      roleLabel: 'Role / City (optional)',
+      rolePlaceholder: 'e.g. Student, Gurugram',
+      serviceLabel: 'Service Used',
+      ratingLabel: 'Rating',
+      quoteLabel: 'Your Review',
+      quotePlaceholder: 'Share how Odd Hours Solutions helped you (min. 10 characters)...',
+      submitButton: 'Submit Review for Verification',
+      submittingButton: 'Submitting...',
+      submittedSuccess:
+        'Thank you! Your review has been saved and will appear publicly once verified.',
+      pendingBadge: 'Pending Verification',
       faqEyebrow: 'Common Questions',
       faqHeading: 'Frequently Asked Questions',
       faqIntro:
@@ -748,6 +780,23 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       reviewsHeading: 'ਗਾਹਕ ਅਤੇ ਵਿਦਿਆਰਥੀ ਸਮੀਖਿਆਵਾਂ',
       ratingSummary: '6 ਪ੍ਰਮੁੱਖ ਸਮੀਖਿਆਵਾਂ ਵਿੱਚ 5.0 ਔਸਤ ਰੇਟਿੰਗ',
       starsAria: (rating) => `5 ਵਿੱਚੋਂ ${rating} ਸਿਤਾਰੇ`,
+      shareEyebrow: 'ਆਪਣਾ ਅਨੁਭਵ ਸਾਂਝਾ ਕਰੋ',
+      shareHeading: 'ਪ੍ਰਮਾਣਿਤ ਸਮੀਖਿਆ ਦਿਓ',
+      shareIntro:
+        'ਸਿਰਫ਼ ਸਾਈਨ-ਇਨ ਕੀਤੇ ਗਾਹਕ ਹੀ ਸਮੀਖਿਆ ਭੇਜ ਸਕਦੇ ਹਨ, ਅਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਸਮੀਖਿਆ ਦੀ ਜਾਂਚ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।',
+      nameLabel: 'ਤੁਹਾਡਾ ਨਾਮ',
+      namePlaceholder: 'ਆਪਣਾ ਨਾਮ ਦਰਜ ਕਰੋ',
+      roleLabel: 'ਭੂਮਿਕਾ / ਸ਼ਹਿਰ (ਵਿਕਲਪਿਕ)',
+      rolePlaceholder: 'ਜਿਵੇਂ ਵਿਦਿਆਰਥੀ, ਗੁਰੂਗ੍ਰਾਮ',
+      serviceLabel: 'ਵਰਤੀ ਗਈ ਸੇਵਾ',
+      ratingLabel: 'ਰੇਟਿੰਗ',
+      quoteLabel: 'ਤੁਹਾਡੀ ਸਮੀਖਿਆ',
+      quotePlaceholder: 'ਦੱਸੋ ਕਿ ਔਡ ਆਵਰਜ਼ ਸੋਲਿਊਸ਼ਨਜ਼ ਨੇ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕੀਤੀ (ਘੱਟੋ-ਘੱਟ 10 ਅੱਖਰ)...',
+      submitButton: 'ਜਾਂਚ ਲਈ ਸਮੀਖਿਆ ਭੇਜੋ',
+      submittingButton: 'ਭੇਜੀ ਜਾ ਰਹੀ ਹੈ...',
+      submittedSuccess:
+        'ਧੰਨਵਾਦ! ਤੁਹਾਡੀ ਸਮੀਖਿਆ ਸੁਰੱਖਿਅਤ ਹੋ ਗਈ ਹੈ ਅਤੇ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਦਿਖਾਈ ਦੇਵੇਗੀ।',
+      pendingBadge: 'ਜਾਂਚ ਅਧੀਨ',
       faqEyebrow: 'ਆਮ ਪੁੱਛੇ ਜਾਣ ਵਾਲੇ ਸਵਾਲ',
       faqHeading: 'ਅਕਸਰ ਪੁੱਛੇ ਜਾਣ ਵਾਲੇ ਸਵਾਲ (FAQ)',
       faqIntro:
@@ -1066,6 +1115,23 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       reviewsHeading: 'ग्राहक एवं विद्यार्थी समीक्षाएं',
       ratingSummary: '6 प्रमुख समीक्षाओं में 5.0 औसत रेटिंग',
       starsAria: (rating) => `5 में से ${rating} सितारे`,
+      shareEyebrow: 'अपना अनुभव साझा करें',
+      shareHeading: 'सत्यापित समीक्षा लिखें',
+      shareIntro:
+        'केवल साइन-इन किए हुए ग्राहक ही समीक्षा भेज सकते हैं, और सार्वजनिक रूप से दिखने से पहले हर समीक्षा की जांच की जाती है।',
+      nameLabel: 'आपका नाम',
+      namePlaceholder: 'अपना नाम दर्ज करें',
+      roleLabel: 'भूमिका / शहर (वैकल्पिक)',
+      rolePlaceholder: 'जैसे विद्यार्थी, गुरुग्राम',
+      serviceLabel: 'उपयोग की गई सेवा',
+      ratingLabel: 'रेटिंग',
+      quoteLabel: 'आपकी समीक्षा',
+      quotePlaceholder: 'बताएं कि ऑड आवर्स सॉल्यूशंस ने आपकी कैसे मदद की (न्यूनतम 10 अक्षर)...',
+      submitButton: 'सत्यापन के लिए समीक्षा भेजें',
+      submittingButton: 'भेजी जा रही है...',
+      submittedSuccess:
+        'धन्यवाद! आपकी समीक्षा सहेज ली गई है और सत्यापन के बाद दिखाई देगी।',
+      pendingBadge: 'सत्यापन लंबित',
       faqEyebrow: 'सामान्य प्रश्न',
       faqHeading: 'अक्सर पूछे जाने वाले प्रश्न (FAQ)',
       faqIntro:
