@@ -1,6 +1,10 @@
 export type AuthMode = 'signin' | 'signup';
 
 export type PreferredLocation = 'gurugram' | 'himachal' | '';
+export type UserRole = 'customer' | 'employee' | 'branch_manager' | 'super_admin';
+export type UserBranch = 'gurugram' | 'una' | 'all' | '';
+export type InquiryStatus = 'new' | 'contacted' | 'in_progress' | 'resolved' | 'closed';
+export type InquiryPriority = 'low' | 'medium' | 'high' | 'urgent';
 
 export interface AuthUser {
   id?: string;
@@ -10,6 +14,9 @@ export interface AuthUser {
   initial: string;
   phone?: string;
   preferredLocation?: PreferredLocation;
+  role?: UserRole;
+  branch?: UserBranch;
+  isActive?: boolean;
   mode: AuthMode;
   signedInAt: string;
   createdAt?: string;
@@ -24,9 +31,16 @@ export interface UserInquiry {
   message: string;
   deskId?: string;
   deskDisplay?: string;
+  branch?: 'gurugram' | 'una';
   language?: string;
-  status: 'new' | 'contacted' | 'resolved';
+  status: InquiryStatus;
+  priority?: InquiryPriority;
+  isAssigned?: boolean;
   createdAt: string;
+  updatedAt?: string;
+  contactedAt?: string | null;
+  resolvedAt?: string | null;
+  closedAt?: string | null;
 }
 
 export interface ProfileUpdateInput {
@@ -223,9 +237,12 @@ export interface ApiAuthResponse {
 }
 
 export class ApiAuthError extends Error {
-  field?: 'username' | 'email' | 'password';
+  field?: 'username' | 'email' | 'password' | 'otp' | 'newPassword';
 
-  constructor(message: string, field?: 'username' | 'email' | 'password') {
+  constructor(
+    message: string,
+    field?: 'username' | 'email' | 'password' | 'otp' | 'newPassword'
+  ) {
     super(message);
     this.name = 'ApiAuthError';
     this.field = field;
@@ -303,6 +320,72 @@ export async function fetchAuthenticatedProfile(): Promise<ProfileLookupResult> 
   } catch {
     return { status: 'error' };
   }
+}
+
+export async function apiForgotPassword(email: string): Promise<string> {
+  const endpoint = `${getApiBaseUrl()}/api/auth/forgot-password`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    body: JSON.stringify({ email: email.trim() }),
+  });
+
+  const data = (await response.json().catch(() => ({}))) as {
+    ok?: boolean;
+    message?: string;
+    error?: string;
+    field?: 'email';
+  };
+
+  if (!response.ok) {
+    throw new ApiAuthError(
+      data.error || 'Unable to send reset code. Please try again.',
+      data.field || 'email'
+    );
+  }
+
+  return data.message || 'If an account exists for this email, a 6-digit reset code has been sent.';
+}
+
+export async function apiResetPassword(input: {
+  email: string;
+  otp: string;
+  newPassword: string;
+}): Promise<string> {
+  const endpoint = `${getApiBaseUrl()}/api/auth/reset-password`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    body: JSON.stringify({
+      email: input.email.trim(),
+      otp: input.otp.trim(),
+      newPassword: input.newPassword,
+    }),
+  });
+
+  const data = (await response.json().catch(() => ({}))) as {
+    ok?: boolean;
+    message?: string;
+    error?: string;
+    field?: 'email' | 'otp' | 'newPassword';
+  };
+
+  if (!response.ok) {
+    throw new ApiAuthError(
+      data.error || 'Unable to reset password. Please try again.',
+      data.field || 'otp'
+    );
+  }
+
+  return data.message || 'Password reset successfully. You can now sign in.';
 }
 
 export async function apiSignOut(): Promise<void> {

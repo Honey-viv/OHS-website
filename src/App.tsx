@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import type { ServiceId } from './data/siteData';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { AboutPage } from './pages/AboutPage';
+import { AdminWorkspace } from './pages/admin/AdminWorkspace';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -16,6 +17,7 @@ import { TestimonialsFaqPage } from './pages/TestimonialsFaqPage';
 import {
   buildHashRoute,
   parseHashRoute,
+  type AdminSection,
   type PageId,
   type RouteState,
 } from './utils/navigation';
@@ -42,14 +44,23 @@ function getInitialThemeFromBrowser(): ThemeMode {
   }
 }
 
+function readInitialRoute(): RouteState {
+  if (typeof window === 'undefined') {
+    return { page: 'home' };
+  }
+  if (window.location.hash) {
+    return parseHashRoute(window.location.hash);
+  }
+  if (window.location.pathname.startsWith('/admin')) {
+    return parseHashRoute(`#${window.location.pathname.slice(1)}`);
+  }
+  return { page: 'home' };
+}
+
 function AppContent() {
   const { language } = useLanguage();
   const { requireAuthForAction } = useAuth();
-  const [route, setRoute] = useState<RouteState>(() =>
-    typeof window !== 'undefined'
-      ? parseHashRoute(window.location.hash)
-      : { page: 'home' }
-  );
+  const [route, setRoute] = useState<RouteState>(readInitialRoute);
   const [routeTransitionId, setRouteTransitionId] = useState(0);
   const [theme, setTheme] = useState<ThemeMode>(getInitialThemeFromBrowser);
   const [requestedService, setRequestedService] = useState<string | undefined>(
@@ -100,7 +111,9 @@ function AppContent() {
       if (prev.page !== page) {
         setRouteTransitionId((count) => count + 1);
       }
-      return { page, sectionId };
+      return page === 'admin'
+        ? { page, adminSection: 'dashboard' }
+        : { page, sectionId };
     });
     if (window.location.hash !== nextHash) {
       window.history.pushState(null, '', nextHash);
@@ -109,6 +122,18 @@ function AppContent() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  const navigateAdmin = useCallback(
+    (adminSection: AdminSection, inquiryId?: string) => {
+      const nextHash = buildHashRoute('admin', undefined, adminSection, inquiryId);
+      setRoute({ page: 'admin', adminSection, inquiryId });
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', nextHash);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    []
+  );
 
   const handleRequestService = useCallback(
     (serviceTitle?: string) => {
@@ -123,6 +148,19 @@ function AppContent() {
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => getNextTheme(prev));
   }, []);
+
+  if (route.page === 'admin') {
+    return (
+      <AdminWorkspace
+        section={route.adminSection || 'dashboard'}
+        inquiryId={route.inquiryId}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onNavigateAdmin={navigateAdmin}
+        onBackToSite={() => navigate('home')}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFB] text-[#0F242C] dark:bg-[#0B1519] dark:text-[#F1F6F8] transition-colors duration-300">

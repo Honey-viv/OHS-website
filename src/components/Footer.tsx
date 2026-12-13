@@ -83,6 +83,18 @@ export function Footer({ theme, onNavigate }: FooterProps) {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="#admin/dashboard"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('admin');
+                  }}
+                  className="text-[#4A626D] dark:text-[#9AB1BC] hover:text-[#F27D16] dark:hover:text-[#F27D16] transition-colors"
+                >
+                  {t.auth.adminPortalButton}
+                </a>
+              </li>
             </ul>
           </div>
 

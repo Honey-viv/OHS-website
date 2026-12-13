@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, LogOut, User, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, LayoutDashboard, LogOut, User, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -7,11 +7,13 @@ import { useLanguage } from '../i18n/LanguageContext';
 interface NavbarAuthMenuProps {
   onOpenChange?: (isOpen: boolean) => void;
   onOpenProfile?: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export function NavbarAuthMenu({
   onOpenChange,
   onOpenProfile,
+  onOpenAdmin,
 }: NavbarAuthMenuProps) {
   const { t } = useLanguage();
   const {
@@ -169,6 +171,21 @@ export function NavbarAuthMenu({
             <p className="text-left hyphens-none text-xs leading-relaxed text-[#4A626D] dark:text-[#9AB1BC]">
               {t.auth.savedInquiriesHint}
             </p>
+
+            {onOpenAdmin && user.role && user.role !== 'customer' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenAdmin();
+                }}
+                data-testid="auth-admin-button"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0D5C75] hover:bg-[#09475B] px-3.5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F27D16]"
+              >
+                <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t.auth.adminPortalButton}</span>
+              </button>
+            )}
 
             {onOpenProfile && (
               <button

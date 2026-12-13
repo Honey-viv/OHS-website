@@ -19,6 +19,21 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    resetOtpHash: {
+      type: String,
+      select: false,
+      default: '',
+    },
+    resetOtpExpiresAt: {
+      type: Date,
+      select: false,
+      default: null,
+    },
+    resetOtpAttempts: {
+      type: Number,
+      select: false,
+      default: 0,
+    },
     displayName: {
       type: String,
       required: true,
@@ -40,6 +55,20 @@ const userSchema = new mongoose.Schema(
       enum: ['gurugram', 'himachal', ''],
       default: '',
     },
+    role: {
+      type: String,
+      enum: ['customer', 'employee', 'branch_manager', 'super_admin'],
+      default: 'customer',
+    },
+    branch: {
+      type: String,
+      enum: ['gurugram', 'una', 'all', ''],
+      default: '',
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
     mode: {
       type: String,
       enum: ['signin', 'signup'],
@@ -55,7 +84,9 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.methods.toAuthPayload = function toAuthPayload(modeOverride) {
+userSchema.index({ role: 1, branch: 1, isActive: 1 });
+
+userSchema.methods.toAuthPayload = function toAuthPayload(modeOverride, effectiveOverrides = {}) {
   return {
     id: String(this._id),
     email: this.email,
@@ -64,6 +95,9 @@ userSchema.methods.toAuthPayload = function toAuthPayload(modeOverride) {
     initial: this.initial,
     phone: this.phone || '',
     preferredLocation: this.preferredLocation || '',
+    role: effectiveOverrides.role || this.role || 'customer',
+    branch: effectiveOverrides.branch !== undefined ? effectiveOverrides.branch : this.branch || '',
+    isActive: this.isActive !== false,
     mode: modeOverride || this.mode || 'signin',
     signedInAt: (this.lastSignedInAt || this.createdAt || new Date()).toISOString(),
     createdAt: (this.createdAt || new Date()).toISOString(),

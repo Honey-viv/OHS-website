@@ -151,7 +151,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!authChecked || modalOpen || !shouldShowSignInReminder(user, readReminderDismissed())) {
+    const isOnAdminRoute =
+      typeof window !== 'undefined' &&
+      (window.location.hash.startsWith('#admin') ||
+        window.location.pathname.startsWith('/admin'));
+    if (
+      !authChecked ||
+      modalOpen ||
+      isOnAdminRoute ||
+      !shouldShowSignInReminder(user, readReminderDismissed())
+    ) {
       return;
     }
     const timer = window.setTimeout(() => {

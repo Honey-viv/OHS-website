@@ -2,9 +2,21 @@ import { Router } from 'express';
 import { isDatabaseConnected } from '../config/db.js';
 import { extractOptionalUser, requireAuth } from '../middleware/auth.js';
 import { Inquiry } from '../models/Inquiry.js';
+import { InquiryHistory } from '../models/InquiryHistory.js';
 import { User } from '../models/User.js';
+import { notifyNewInquiry } from '../services/notificationService.js';
 
 const router = Router();
+
+function resolveBranch(rawBranch, preferredLocation) {
+  if (rawBranch === 'una' || rawBranch === 'gurugram') {
+    return rawBranch;
+  }
+  if (preferredLocation === 'himachal' || preferredLocation === 'una') {
+    return 'una';
+  }
+  return 'gurugram';
+}
 
 router.post('/', async (req, res) => {
   if (!isDatabaseConnected()) {
@@ -21,6 +33,8 @@ router.post('/', async (req, res) => {
   const deskDisplay =
     typeof req.body?.deskDisplay === 'string' ? req.body.deskDisplay.trim() : '';
   const language = typeof req.body?.language === 'string' ? req.body.language.trim() : 'en';
+  const rawBranch = typeof req.body?.branch === 'string' ? req.body.branch.trim() : '';
+  const bodyPhone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
 
   if (fullName.length < 2) {
     return res.status(400).json({ error: 'Please enter your name (at least 2 characters).' });
@@ -37,15 +51,21 @@ router.post('/', async (req, res) => {
     let userId = null;
     let userEmail = '';
     let userDisplayName = '';
+    let userPhone = bodyPhone;
+    let preferredLocation = '';
 
     if (authUser?.userId) {
       const account = await User.findById(authUser.userId)
-        .select('email displayName')
+        .select('email displayName phone preferredLocation')
         .lean();
       if (account) {
         userId = account._id;
         userEmail = account.email || '';
         userDisplayName = account.displayName || '';
+        if (!userPhone && account.phone) {
+          userPhone = account.phone;
+        }
+        preferredLocation = account.preferredLocation || '';
       } else if (typeof authUser.email === 'string') {
         userId = authUser.userId;
         userEmail = authUser.email.toLowerCase();
@@ -53,6 +73,7 @@ router.post('/', async (req, res) => {
     }
 
     const source = req.body?.source === 'service_link' ? 'service_link' : 'contact_form';
+    const branch = resolveBranch(rawBranch, preferredLocation);
 
     const inquiry = await Inquiry.create({
       fullName,
@@ -61,11 +82,30 @@ router.post('/', async (req, res) => {
       message,
       deskId,
       deskDisplay,
+      branch,
       language,
       userId,
       userEmail,
       userDisplayName,
+      userPhone,
       source,
+    });
+
+    await InquiryHistory.create({
+      inquiryId: inquiry._id,
+      action: 'created',
+      previousValue: '',
+      newValue: 'new',
+      actorId: userId,
+      actorName: userDisplayName || fullName,
+      actorEmail: userEmail,
+      actorRole: 'customer',
+    }).catch((err) => {
+      console.error('[Inquiries] History creation failed:', err);
+    });
+
+    void notifyNewInquiry(inquiry).catch((err) => {
+      console.error('[Inquiries] Background notification error:', err);
     });
 
     return res.status(201).json({
@@ -75,9 +115,12 @@ router.post('/', async (req, res) => {
         service: inquiry.service,
         serviceId: inquiry.serviceId,
         deskId: inquiry.deskId,
+        branch: inquiry.branch,
         userEmail: inquiry.userEmail,
         status: inquiry.status,
+        priority: inquiry.priority,
         createdAt: inquiry.createdAt,
+        updatedAt: inquiry.updatedAt,
       },
     });
   } catch (error) {
@@ -94,7 +137,7 @@ router.get('/', requireAuth, async (req, res) => {
   }
 
   try {
-    const inquiries = await Inquiry.find({
+    const rawInquiries = await Inquiry.find({
       $or: [
         { userId: req.user.userId },
         ...(typeof req.user.email === 'string' && req.user.email
@@ -102,9 +145,17 @@ router.get('/', requireAuth, async (req, res) => {
           : []),
       ],
     })
+      .select(
+        '_id fullName service serviceId message deskId deskDisplay branch language status priority assignedTo createdAt updatedAt contactedAt resolvedAt closedAt'
+      )
       .sort({ createdAt: -1 })
       .limit(50)
       .lean();
+
+    const inquiries = rawInquiries.map(({ assignedTo, ...rest }) => ({
+      ...rest,
+      isAssigned: Boolean(assignedTo),
+    }));
 
     return res.json({ inquiries });
   } catch (error) {

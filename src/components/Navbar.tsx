@@ -235,6 +235,7 @@ export function Navbar({
           <NavbarAuthMenu
             onOpenChange={handleAuthOpenChange}
             onOpenProfile={() => handleNavClick('profile')}
+            onOpenAdmin={() => handleNavClick('admin')}
           />
 
           <button

@@ -27,7 +27,7 @@ interface ProfilePageProps {
   onRequestService: (serviceTitle?: string) => void;
 }
 
-type InquiryFilter = 'all' | 'new' | 'contacted' | 'resolved';
+type InquiryFilter = 'all' | 'new' | 'contacted' | 'in_progress' | 'resolved' | 'closed';
 
 function formatDate(isoString?: string): string {
   if (!isoString) return '—';
@@ -164,8 +164,12 @@ export function ProfilePage({ onRequestService }: ProfilePageProps) {
   }
 
   const totalCount = inquiries.length;
-  const activeCount = inquiries.filter((item) => item.status !== 'resolved').length;
-  const resolvedCount = inquiries.filter((item) => item.status === 'resolved').length;
+  const activeCount = inquiries.filter(
+    (item) => item.status !== 'resolved' && item.status !== 'closed'
+  ).length;
+  const resolvedCount = inquiries.filter(
+    (item) => item.status === 'resolved' || item.status === 'closed'
+  ).length;
   const filteredInquiries =
     filter === 'all'
       ? inquiries
@@ -175,6 +179,12 @@ export function ProfilePage({ onRequestService }: ProfilePageProps) {
     if (status === 'resolved') {
       return 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
     }
+    if (status === 'closed') {
+      return 'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-500/25';
+    }
+    if (status === 'in_progress') {
+      return 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25';
+    }
     if (status === 'contacted') {
       return 'bg-[#166880]/12 text-[#0D5C75] dark:text-[#6CC4DC] border-[#166880]/25';
     }
@@ -183,8 +193,18 @@ export function ProfilePage({ onRequestService }: ProfilePageProps) {
 
   const statusLabel = (status: UserInquiry['status']) => {
     if (status === 'resolved') return t.profile.statusResolved;
+    if (status === 'closed') return t.profile.statusClosed;
+    if (status === 'in_progress') return t.profile.statusInProgress;
     if (status === 'contacted') return t.profile.statusContacted;
     return t.profile.statusNew;
+  };
+
+  const statusDescription = (status: UserInquiry['status']) => {
+    if (status === 'resolved') return t.profile.statusDescResolved;
+    if (status === 'closed') return t.profile.statusDescClosed;
+    if (status === 'in_progress') return t.profile.statusDescInProgress;
+    if (status === 'contacted') return t.profile.statusDescContacted;
+    return t.profile.statusDescNew;
   };
 
   return (
@@ -419,7 +439,9 @@ export function ProfilePage({ onRequestService }: ProfilePageProps) {
                     { id: 'all', label: t.profile.filterAll },
                     { id: 'new', label: t.profile.statusNew },
                     { id: 'contacted', label: t.profile.statusContacted },
+                    { id: 'in_progress', label: t.profile.statusInProgress },
                     { id: 'resolved', label: t.profile.statusResolved },
+                    { id: 'closed', label: t.profile.statusClosed },
                   ] as const
                 ).map((tab) => {
                   const isSelected = filter === tab.id;
@@ -477,14 +499,30 @@ export function ProfilePage({ onRequestService }: ProfilePageProps) {
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <h3 className="font-display text-lg font-semibold text-[#0F242C] dark:text-[#F1F6F8]">
-                              {item.service}
-                            </h3>
-                            <p className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-[#4A626D] dark:text-[#9AB1BC]">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-display text-lg font-semibold text-[#0F242C] dark:text-[#F1F6F8]">
+                                {item.service}
+                              </h3>
+                              <span
+                                title={item._id}
+                                className="font-mono text-[11px] text-[#5D7580] dark:text-[#8CA4B0]"
+                              >
+                                {t.profile.inquiryIdLabel}: #{item._id.slice(-6).toUpperCase()}
+                              </span>
+                            </div>
+                            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-[#4A626D] dark:text-[#9AB1BC]">
                               <span className="inline-flex items-center gap-1">
                                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                                {formatDate(item.createdAt)}
+                                {t.profile.submittedLabel}: {formatDate(item.createdAt)}
                               </span>
+                              {item.updatedAt && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span>
+                                    {t.profile.updatedLabel}: {formatDate(item.updatedAt)}
+                                  </span>
+                                </>
+                              )}
                               <span aria-hidden="true">·</span>
                               <span>
                                 {t.profile.deskLabel}: {item.deskDisplay || deskPhone.display}
@@ -500,6 +538,13 @@ export function ProfilePage({ onRequestService }: ProfilePageProps) {
                             {statusLabel(item.status)}
                           </span>
                         </div>
+
+                        <p className="mt-2 text-xs font-medium text-[#0D5C75] dark:text-[#6CC4DC]">
+                          {statusDescription(item.status)}
+                          {item.isAssigned && item.status !== 'resolved' && item.status !== 'closed'
+                            ? ` · ${t.profile.assignedToTeamLabel}`
+                            : ''}
+                        </p>
 
                         <p className="mt-3 text-sm leading-relaxed text-[#2D454F] dark:text-[#CFE0E7]">
                           {item.message}

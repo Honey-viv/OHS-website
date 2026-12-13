@@ -145,6 +145,8 @@ export function ContactPage({ preselectedService }: ContactPageProps) {
             message: message.trim(),
             deskId: activeDesk.id,
             deskDisplay: activeDesk.display,
+            branch: user?.preferredLocation === 'himachal' ? 'una' : 'gurugram',
+            phone: user?.phone || '',
             language,
             source: 'contact_form',
           }),

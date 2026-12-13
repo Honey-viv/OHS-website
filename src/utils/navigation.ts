@@ -7,11 +7,22 @@ export type PageId =
   | 'projects'
   | 'testimonials'
   | 'contact'
-  | 'profile';
+  | 'profile'
+  | 'admin';
+
+export type AdminSection =
+  | 'login'
+  | 'dashboard'
+  | 'inquiries'
+  | 'inquiry-detail'
+  | 'staff'
+  | 'reviews';
 
 export interface RouteState {
   page: PageId;
   sectionId?: ServiceId;
+  adminSection?: AdminSection;
+  inquiryId?: string;
 }
 
 export const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
@@ -31,6 +42,7 @@ const VALID_PAGES = new Set<PageId>([
   'testimonials',
   'contact',
   'profile',
+  'admin',
 ]);
 
 const VALID_SERVICE_IDS = new Set<ServiceId>([
@@ -41,31 +53,59 @@ const VALID_SERVICE_IDS = new Set<ServiceId>([
   'school-projects',
 ]);
 
+const VALID_ADMIN_SECTIONS = new Set<AdminSection>([
+  'login',
+  'dashboard',
+  'inquiries',
+  'staff',
+  'reviews',
+]);
+
 export function parseHashRoute(hash: string): RouteState {
   const cleaned = hash.replace(/^#\/?/, '').trim();
   if (!cleaned) {
     return { page: 'home' };
   }
 
-  const [rawPage, rawSection] = cleaned.split('/');
-  const page = VALID_PAGES.has(rawPage as PageId)
-    ? (rawPage as PageId)
-    : 'home';
+  const parts = cleaned.split('/').filter(Boolean);
+  const rawPage = parts[0] || '';
+  const page = VALID_PAGES.has(rawPage as PageId) ? (rawPage as PageId) : 'home';
 
-  if (
-    page === 'services' &&
-    rawSection &&
-    VALID_SERVICE_IDS.has(rawSection as ServiceId)
-  ) {
-    return { page, sectionId: rawSection as ServiceId };
+  if (page === 'services' && parts[1] && VALID_SERVICE_IDS.has(parts[1] as ServiceId)) {
+    return { page, sectionId: parts[1] as ServiceId };
+  }
+
+  if (page === 'admin') {
+    const sub = parts[1] || 'dashboard';
+    if (sub === 'inquiries' && parts[2]) {
+      return { page: 'admin', adminSection: 'inquiry-detail', inquiryId: parts[2] };
+    }
+    if (VALID_ADMIN_SECTIONS.has(sub as AdminSection)) {
+      return { page: 'admin', adminSection: sub as AdminSection };
+    }
+    return { page: 'admin', adminSection: 'dashboard' };
   }
 
   return { page };
 }
 
-export function buildHashRoute(page: PageId, sectionId?: ServiceId): string {
+export function buildHashRoute(
+  page: PageId,
+  sectionId?: ServiceId,
+  adminSection?: AdminSection,
+  inquiryId?: string
+): string {
   if (page === 'services' && sectionId) {
     return `#services/${sectionId}`;
+  }
+  if (page === 'admin') {
+    if (adminSection === 'inquiry-detail' && inquiryId) {
+      return `#admin/inquiries/${inquiryId}`;
+    }
+    if (adminSection) {
+      return `#admin/${adminSection}`;
+    }
+    return '#admin/dashboard';
   }
   return `#${page}`;
 }

@@ -4,7 +4,8 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { connectDatabase, isDatabaseConnected } from './config/db.js';
-import { getJwtSecret } from './middleware/auth.js';
+import { createCsrfOriginGuard, getJwtSecret } from './middleware/auth.js';
+import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import inquiryRoutes from './routes/inquiries.js';
 import reviewRoutes from './routes/reviews.js';
@@ -41,6 +42,14 @@ const reviewLimiter = rateLimit({
   message: { error: 'Too many requests. Please try again shortly.' },
 });
 
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many admin requests. Please slow down.' },
+});
+
 app.set('trust proxy', 1);
 app.use(helmet());
 app.use(
@@ -56,6 +65,7 @@ app.use(
   })
 );
 app.use(express.json({ limit: '1mb' }));
+app.use('/api', createCsrfOriginGuard(allowedOrigins));
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -69,14 +79,21 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/inquiries', inquiryLimiter, inquiryRoutes);
 app.use('/api/reviews', reviewLimiter, reviewRoutes);
+app.use('/api/admin', adminLimiter, adminRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
 app.use((err, _req, res, _next) => {
-  console.error('[Server] Unhandled error:', err);
-  res.status(500).json({ error: 'Internal server error.' });
+  const status = typeof err?.status === 'number' ? err.status : 500;
+  if (status >= 500) {
+    console.error('[Server] Unhandled error:', err);
+  }
+  const isProd = process.env.NODE_ENV === 'production';
+  const message =
+    status >= 500 && isProd ? 'Internal server error.' : err?.message || 'Internal server error.';
+  res.status(status).json({ error: message });
 });
 
 async function startServer() {

@@ -229,10 +229,25 @@ export interface UiTranslations {
     signedInLabel: string;
     savedInquiriesHint: string;
     viewProfileButton: string;
+    adminPortalButton: string;
     signOutButton: string;
     signedInToast: (email: string) => string;
     signedOutToast: string;
     dismissToastAria: string;
+    forgotPasswordLink: string;
+    resetHeading: string;
+    resetSendIntro: string;
+    resetVerifyIntro: string;
+    sendResetCodeButton: string;
+    sendingResetCodeButton: string;
+    otpLabel: string;
+    otpPlaceholder: string;
+    newPasswordLabel: string;
+    newPasswordPlaceholder: string;
+    resetPasswordButton: string;
+    resettingPasswordButton: string;
+    backToSignIn: string;
+    resendCodeButton: string;
     validation: {
       usernameRequired: string;
       usernameTooShort: string;
@@ -277,7 +292,18 @@ export interface UiTranslations {
     filterAll: string;
     statusNew: string;
     statusContacted: string;
+    statusInProgress: string;
     statusResolved: string;
+    statusClosed: string;
+    statusDescNew: string;
+    statusDescContacted: string;
+    statusDescInProgress: string;
+    statusDescResolved: string;
+    statusDescClosed: string;
+    inquiryIdLabel: string;
+    submittedLabel: string;
+    updatedLabel: string;
+    assignedToTeamLabel: string;
     loadingInquiries: string;
     emptyInquiriesTitle: string;
     emptyInquiriesBody: string;
@@ -307,6 +333,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
         testimonials: 'Reviews & FAQ',
         contact: 'Contact',
         profile: 'My Profile',
+        admin: 'Admin',
       },
       contactCta: 'Contact Us',
       currentPageBadge: 'Current',
@@ -562,10 +589,25 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       savedInquiriesHint:
         'Your email is ready for faster 24×07×365 inquiry updates.',
       viewProfileButton: 'My Profile & Requests',
+      adminPortalButton: 'Admin Dashboard',
       signOutButton: 'Sign Out',
       signedInToast: (email) => `Signed in as ${email}`,
       signedOutToast: 'Signed out successfully',
       dismissToastAria: 'Dismiss notification',
+      forgotPasswordLink: 'Forgot password?',
+      resetHeading: 'Reset Password',
+      resetSendIntro: 'Enter your registered email to receive a 6-digit verification code.',
+      resetVerifyIntro: 'Enter the 6-digit code sent to your email and choose a new password.',
+      sendResetCodeButton: 'Send Reset Code',
+      sendingResetCodeButton: 'Sending Code...',
+      otpLabel: '6-Digit Code',
+      otpPlaceholder: 'Enter 6-digit code',
+      newPasswordLabel: 'New Password',
+      newPasswordPlaceholder: 'Enter new password (min. 6 chars)',
+      resetPasswordButton: 'Reset Password',
+      resettingPasswordButton: 'Resetting...',
+      backToSignIn: 'Back to Sign In',
+      resendCodeButton: 'Resend code',
       validation: {
         usernameRequired: 'Please enter a username.',
         usernameTooShort: 'Username must be at least 2 characters.',
@@ -612,7 +654,18 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       filterAll: 'All',
       statusNew: 'New',
       statusContacted: 'Contacted',
+      statusInProgress: 'In Progress',
       statusResolved: 'Resolved',
+      statusClosed: 'Closed',
+      statusDescNew: 'Request received',
+      statusDescContacted: 'OHS team has contacted you',
+      statusDescInProgress: 'Your request is being processed',
+      statusDescResolved: 'Your request has been completed',
+      statusDescClosed: 'Request closed',
+      inquiryIdLabel: 'Inquiry ID',
+      submittedLabel: 'Submitted',
+      updatedLabel: 'Updated',
+      assignedToTeamLabel: 'Assigned to OHS Specialist',
       loadingInquiries: 'Loading your service requests...',
       emptyInquiriesTitle: 'No service requests yet',
       emptyInquiriesBody:
@@ -642,6 +695,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
         testimonials: 'ਸਮੀਖਿਆਵਾਂ ਅਤੇ FAQ',
         contact: 'ਸੰਪਰਕ',
         profile: 'ਮੇਰਾ ਪ੍ਰੋਫਾਈਲ',
+        admin: 'ਐਡਮਿਨ',
       },
       contactCta: 'ਸੰਪਰਕ ਕਰੋ',
       currentPageBadge: 'ਮੌਜੂਦਾ',
@@ -897,10 +951,25 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       savedInquiriesHint:
         'ਤੁਹਾਡੀ ਈਮੇਲ ਤੇਜ਼ 24×07×365 ਪੁੱਛਗਿੱਛ ਅੱਪਡੇਟ ਲਈ ਤਿਆਰ ਹੈ।',
       viewProfileButton: 'ਮੇਰਾ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਬੇਨਤੀਆਂ',
+      adminPortalButton: 'ਐਡਮਿਨ ਡੈਸ਼ਬੋਰਡ',
       signOutButton: 'ਸਾਈਨ ਆਊਟ',
       signedInToast: (email) => `${email} ਵਜੋਂ ਸਾਈਨ ਇਨ ਕੀਤਾ ਗਿਆ`,
       signedOutToast: 'ਸਫਲਤਾਪੂਰਵਕ ਸਾਈਨ ਆਊਟ ਕੀਤਾ ਗਿਆ',
       dismissToastAria: 'ਸੂਚਨਾ ਬੰਦ ਕਰੋ',
+      forgotPasswordLink: 'ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?',
+      resetHeading: 'ਪਾਸਵਰਡ ਰੀਸੈਟ ਕਰੋ',
+      resetSendIntro: '6-ਅੰਕਾਂ ਦਾ ਕੋਡ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਆਪਣੀ ਰਜਿਸਟਰਡ ਈਮੇਲ ਦਰਜ ਕਰੋ।',
+      resetVerifyIntro: 'ਈਮੇਲ ਵਿੱਚ ਆਇਆ 6-ਅੰਕਾਂ ਦਾ ਕੋਡ ਅਤੇ ਨਵਾਂ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ।',
+      sendResetCodeButton: 'ਰੀਸੈਟ ਕੋਡ ਭੇਜੋ',
+      sendingResetCodeButton: 'ਕੋਡ ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...',
+      otpLabel: '6-ਅੰਕਾਂ ਦਾ ਕੋਡ',
+      otpPlaceholder: '6-ਅੰਕਾਂ ਦਾ ਕੋਡ ਦਰਜ ਕਰੋ',
+      newPasswordLabel: 'ਨਵਾਂ ਪਾਸਵਰਡ',
+      newPasswordPlaceholder: 'ਨਵਾਂ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ (ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰ)',
+      resetPasswordButton: 'ਪਾਸਵਰਡ ਰੀਸੈਟ ਕਰੋ',
+      resettingPasswordButton: 'ਰੀਸੈਟ ਹੋ ਰਿਹਾ ਹੈ...',
+      backToSignIn: 'ਸਾਈਨ ਇਨ ਤੇ ਵਾਪਸ ਜਾਓ',
+      resendCodeButton: 'ਕੋਡ ਦੁਬਾਰਾ ਭੇਜੋ',
       validation: {
         usernameRequired: 'ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਯੂਜ਼ਰਨੇਮ ਦਰਜ ਕਰੋ।',
         usernameTooShort: 'ਯੂਜ਼ਰਨੇਮ ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
@@ -947,7 +1016,18 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       filterAll: 'ਸਭ',
       statusNew: 'ਨਵੀਂ',
       statusContacted: 'ਸੰਪਰਕ ਕੀਤਾ',
+      statusInProgress: 'ਕਾਰਜ ਅਧੀਨ',
       statusResolved: 'ਹੱਲ ਹੋਈ',
+      statusClosed: 'ਬੰਦ',
+      statusDescNew: 'ਬੇਨਤੀ ਪ੍ਰਾਪਤ ਹੋਈ',
+      statusDescContacted: 'OHS ਟੀਮ ਨੇ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕੀਤਾ ਹੈ',
+      statusDescInProgress: 'ਤੁਹਾਡੀ ਬੇਨਤੀ ਤੇ ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ',
+      statusDescResolved: 'ਤੁਹਾਡੀ ਬੇਨਤੀ ਪੂਰੀ ਹੋ ਗਈ ਹੈ',
+      statusDescClosed: 'ਬੇਨਤੀ ਬੰਦ ਕੀਤੀ ਗਈ',
+      inquiryIdLabel: 'ਬੇਨਤੀ ID',
+      submittedLabel: 'ਭੇਜੀ ਗਈ',
+      updatedLabel: 'ਅੱਪਡੇਟ',
+      assignedToTeamLabel: 'OHS ਮਾਹਿਰ ਨੂੰ ਸੌਂਪਿਆ ਗਿਆ',
       loadingInquiries: 'ਤੁਹਾਡੀਆਂ ਸੇਵਾ ਬੇਨਤੀਆਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...',
       emptyInquiriesTitle: 'ਅਜੇ ਕੋਈ ਸੇਵਾ ਬੇਨਤੀ ਨਹੀਂ',
       emptyInquiriesBody:
@@ -977,6 +1057,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
         testimonials: 'समीक्षाएं व FAQ',
         contact: 'संपर्क',
         profile: 'मेरी प्रोफ़ाइल',
+        admin: 'एडमिन',
       },
       contactCta: 'संपर्क करें',
       currentPageBadge: 'वर्तमान',
@@ -1232,10 +1313,25 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       savedInquiriesHint:
         'आपका ईमेल तेज़ 24×07×365 पूछताछ अपडेट के लिए तैयार है।',
       viewProfileButton: 'मेरी प्रोफ़ाइल और अनुरोध',
+      adminPortalButton: 'एडमिन डैशबोर्ड',
       signOutButton: 'साइन आउट',
       signedInToast: (email) => `${email} के रूप में साइन इन किया गया`,
       signedOutToast: 'सफलतापूर्वक साइन आउट हो गए',
       dismissToastAria: 'सूचना बंद करें',
+      forgotPasswordLink: 'पासवर्ड भूल गए?',
+      resetHeading: 'पासवर्ड रीसेट करें',
+      resetSendIntro: '6-अंकों का कोड प्राप्त करने के लिए अपना पंजीकृत ईमेल दर्ज करें।',
+      resetVerifyIntro: 'ईमेल पर भेजा गया 6-अंकों का कोड और नया पासवर्ड दर्ज करें।',
+      sendResetCodeButton: 'रीसेट कोड भेजें',
+      sendingResetCodeButton: 'कोड भेजा जा रहा है...',
+      otpLabel: '6-अंकों का कोड',
+      otpPlaceholder: '6-अंकों का कोड दर्ज करें',
+      newPasswordLabel: 'नया पासवर्ड',
+      newPasswordPlaceholder: 'नया पासवर्ड दर्ज करें (न्यूनतम 6 अक्षर)',
+      resetPasswordButton: 'पासवर्ड रीसेट करें',
+      resettingPasswordButton: 'रीसेट हो रहा है...',
+      backToSignIn: 'साइन इन पर वापस जाएं',
+      resendCodeButton: 'कोड फिर से भेजें',
       validation: {
         usernameRequired: 'कृपया अपना यूज़रनेम दर्ज करें।',
         usernameTooShort: 'यूज़रनेम कम से कम 2 अक्षरों का होना चाहिए।',
@@ -1282,7 +1378,18 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       filterAll: 'सभी',
       statusNew: 'नया',
       statusContacted: 'संपर्क किया गया',
+      statusInProgress: 'प्रक्रिया में',
       statusResolved: 'पूर्ण',
+      statusClosed: 'बंद',
+      statusDescNew: 'अनुरोध प्राप्त हुआ',
+      statusDescContacted: 'OHS टीम ने आपसे संपर्क किया है',
+      statusDescInProgress: 'आपके अनुरोध पर कार्य चल रहा है',
+      statusDescResolved: 'आपका अनुरोध पूरा हो गया है',
+      statusDescClosed: 'अनुरोध बंद किया गया',
+      inquiryIdLabel: 'अनुरोध ID',
+      submittedLabel: 'भेजा गया',
+      updatedLabel: 'अपडेट',
+      assignedToTeamLabel: 'OHS विशेषज्ञ को सौंपा गया',
       loadingInquiries: 'आपके सेवा अनुरोध लोड हो रहे हैं...',
       emptyInquiriesTitle: 'अभी तक कोई सेवा अनुरोध नहीं',
       emptyInquiriesBody:

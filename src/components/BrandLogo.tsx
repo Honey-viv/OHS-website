@@ -14,7 +14,6 @@ interface BrandLogoProps {
   showWordmark?: boolean;
 }
 
-// Fixed V-shaped hand angles (~10:08) matching the classic static OHS brand mark
 const STATIC_HOUR_DEG = -52;
 const STATIC_MINUTE_DEG = 50;
 

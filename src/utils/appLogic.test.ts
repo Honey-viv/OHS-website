@@ -64,6 +64,19 @@ test('parseHashRoute handles empty, standard pages, service deep-links, and unkn
   assert.deepEqual(parseHashRoute(''), { page: 'home' });
   assert.deepEqual(parseHashRoute('#about'), { page: 'about' });
   assert.deepEqual(parseHashRoute('#profile'), { page: 'profile' });
+  assert.deepEqual(parseHashRoute('#admin/dashboard'), {
+    page: 'admin',
+    adminSection: 'dashboard',
+  });
+  assert.deepEqual(parseHashRoute('#admin/inquiries/abc123'), {
+    page: 'admin',
+    adminSection: 'inquiry-detail',
+    inquiryId: 'abc123',
+  });
+  assert.deepEqual(parseHashRoute('#admin/staff'), {
+    page: 'admin',
+    adminSection: 'staff',
+  });
   assert.deepEqual(parseHashRoute('#services/career-counselling'), {
     page: 'services',
     sectionId: 'career-counselling',
@@ -83,6 +96,11 @@ test('buildHashRoute formats page and service deep-link hashes consistently', ()
   assert.equal(
     buildHashRoute('services', 'govt-services'),
     '#services/govt-services'
+  );
+  assert.equal(buildHashRoute('admin', undefined, 'dashboard'), '#admin/dashboard');
+  assert.equal(
+    buildHashRoute('admin', undefined, 'inquiry-detail', 'xyz'),
+    '#admin/inquiries/xyz'
   );
 });
 
